@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Modif Mobil</title>
+<meta name="claude:search" content="Studio untuk merancang modifikasi mobil. Pilih mobil, part, angle dan lokasi untuk menyusun prompt gambar AI, lalu unggah hasilnya untuk dibuat poster dan video media sosial. Car modification preview, poster and video maker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14161a;--panel:#1d2026;--line:#313640;--ink:#eef0f3;--dim:#9aa1ad;--acc:#ffb400;--accink:#1a1300}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:20px 16px 60px}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;text-transform:uppercase;margin:0;letter-spacing:.5px}
+h1{font-size:40px;font-style:italic;line-height:1}h1 span{color:var(--acc)}
+h2{font-size:24px;margin-bottom:12px}
+p{margin:6px 0;color:var(--dim)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:18px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+label{display:block;font-size:13px;color:var(--dim);min-width:0}
+select,input[type=text],textarea{display:block;width:100%;margin-top:4px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit}
+textarea{min-height:170px;resize:vertical;font-size:13px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+button,.btn{font:600 14px Barlow,system-ui,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button.on{border-color:var(--acc);color:var(--acc)}
+button.go{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+h3{font-size:13px;margin:18px 0 6px;color:var(--dim);font-weight:500}
+.angles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:420px}
+.angles button{padding:8px 4px;font-size:13px}
+.car{display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:30px 30px 14px 14px;min-height:56px;font-size:12px;color:var(--dim);text-align:center}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;cursor:pointer;display:block}
+.drop.over{border-color:var(--acc)}
+#thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#thumbs div{position:relative}
+#thumbs img{width:96px;height:72px;object-fit:cover;border-radius:8px;border:2px solid var(--line);display:block;cursor:pointer}
+#thumbs .on img{border-color:var(--acc)}
+#thumbs button{position:absolute;top:2px;right:2px;padding:0 7px;background:#000c}
+.editor{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+@media(max-width:720px){.editor{grid-template-columns:minmax(0,1fr)}}
+canvas{display:block;max-width:100%;max-height:75vh;margin:auto;border-radius:8px;background:#000}
+.stack>label{margin-bottom:10px}
+.msg{min-height:1.4em;color:var(--acc);font-size:13px}
+details{border:1px solid var(--line);border-radius:10px;margin-top:8px;padding:0 12px}details[open]{padding-bottom:12px}summary{cursor:pointer;padding:11px 0;font-weight:600}summary span{color:var(--acc);font-weight:500}
+#songs>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}#songs span{flex:1 1 200px;min-width:0}#songs small{display:block;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Studio <span>Modif</span></h1>
+<p>Rancang modifikasinya, buat gambarnya di aplikasi AI (gratis, ada batas harian), lalu jadikan poster dan video di sini.</p>
+
+<section>
+<h2>1. Mobil dan gaya</h2>
+<div class="grid">
+<label>Tipe mobil<select id="car"></select></label>
+<label>Warna<select id="color"></select></label>
+<label>Finishing cat<select id="finish"></select></label>
+<label>Style modifikasi<select id="style"></select></label>
+<label>Teks plat nomor<input type="text" id="plate" placeholder="Otomatis: nama mobil"></label>
+</div>
+<div class="row"><button id="preset">Isi part sesuai style</button><button id="random">🎲 Acak ide</button><button id="reset">Kembalikan semua part ke standar</button></div>
+<h3>Part (pilih brand atau ketik sendiri)</h3>
+<div id="parts"></div>
+<details><summary>Belanja per brand <span>(satu brand, beberapa part)</span></summary>
+<label>Brand<select id="brand"></select></label>
+<div id="catalog"></div>
+<div class="row"><button class="go" id="brandAll">Pasang paket brand ini</button></div></details>
+<label style="margin-top:12px">Detail tambahan (opsional)<input type="text" id="extra" placeholder="mis. garis stripe putih di samping"></label>
+</section>
+
+<section>
+<h2>2. Kamera dan lokasi</h2>
+<h3 style="margin-top:0">Angle pengambilan (mobil menghadap ke atas)</h3>
+<div class="angles" id="angles"></div>
+<div class="grid" style="margin-top:14px">
+<label>Lokasi<select id="env"></select></label>
+<label>Waktu dan cahaya<select id="light"></select></label>
+<label>Rasio gambar<select id="ratio"></select></label>
+<label>Color grading<select id="grade"></select></label>
+</div>
+<h3>Rekomendasi color grading untuk suasana ini</h3>
+<div id="rec3" class="row" style="margin-top:0"></div>
+<p id="why"></p>
+<h3>Preview 3D (seret untuk memutar)</h3>
+<div id="view" style="position:relative;max-width:640px;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#0c0d10;touch-action:none;cursor:grab"></div>
+<div class="row"><button id="sketch">Unduh sketsa</button><button id="useSketch">Pakai sebagai foto poster</button><button class="go" id="copySketch">Salin prompt untuk sketsa</button></div>
+<div class="msg" id="msg0" role="status"></div>
+<p>Ini sketsa bentuk, warna, dan posisi part, bukan bentuk asli mobilnya. Agar angle hasil AI mengikuti preview, unduh sketsa, lampirkan di Gemini atau ChatGPT, lalu tempel "prompt untuk sketsa".</p>
+</section>
+
+<section>
+<h2>3. Buat gambar</h2>
+<p>Salin prompt ini, tempel di Gemini atau ChatGPT, lalu unduh gambarnya.</p>
+<textarea id="prompt" readonly aria-label="Prompt gambar"></textarea>
+<div class="row">
+<button class="go" id="copy">Salin prompt</button>
+<button id="copyAngle">Salin prompt ganti angle</button>
+<a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Buka Gemini</a>
+<a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">Buka ChatGPT</a>
+</div>
+<div class="msg" id="msg1" role="status"></div>
+<div class="grid"><label>Ada part yang salah di hasil AI?<select id="wrong"></select></label></div>
+<div class="row"><button id="copyFix">Salin prompt perbaikan</button></div>
+<p>Agar mobilnya tetap sama di angle lain: ganti angle di atas, pakai "Salin prompt ganti angle", dan kirim di percakapan yang sama. Logo dan detail brand dari AI bisa tidak persis, jadi cek sebelum diposting.</p>
+</section>
+
+<section>
+<h2>4. Unggah hasil</h2>
+<label class="drop" id="drop">Klik, seret, atau tempel (Ctrl+V) gambar di sini. Maksimal 6, misalnya beberapa angle.
+<input type="file" id="file" accept="image/*" multiple hidden></label>
+<div id="thumbs"></div>
+<div class="msg" id="msg2" role="status"></div>
+</section>
+
+<section>
+<h2>5. Poster dan video</h2>
+<div class="editor">
+<div><canvas id="cv" width="1080" height="1350" aria-label="Pratinjau poster"></canvas></div>
+<div class="stack">
+<label>Judul<input type="text" id="title" placeholder="Otomatis dari style"></label>
+<label>Akun / nama bengkel<input type="text" id="handle" placeholder="@akunmu"></label>
+<label>Tampilan<select id="tpl"><option value="poster">Poster + daftar part</option><option value="title">Judul saja</option><option value="clean">Foto + nama akun</option></select></label>
+<label>Posisi foto<select id="fit"><option value="cover">Penuhi bingkai</option><option value="contain">Tampilkan utuh</option></select></label>
+<label>Kekuatan color grading di poster dan video<input type="range" id="gstr" min="0" max="1" step="0.05" value="0.5"></label>
+<label>Zoom<input type="range" id="zoom" min="1" max="2" step="0.01" value="1"></label>
+<label>Geser kiri / kanan<input type="range" id="px" min="-1" max="1" step="0.01" value="0"></label>
+<label>Geser atas / bawah<input type="range" id="py" min="-1" max="1" step="0.01" value="0"></label>
+<div class="row"><button class="go" id="png">Simpan gambar (PNG)</button></div>
+<label style="margin-top:14px">Animasi video<select id="anim"><option value="cinema">Sinematik (zoom pelan)</option><option value="pan">Geser menyamping</option><option value="speed">Speed (garis laju + kilatan)</option></select></label>
+<label>Durasi<select id="dur"><option value="6">6 detik</option><option value="8" selected>8 detik</option><option value="12">12 detik</option></select></label>
+<label style="margin-top:10px">Musik sendiri untuk video (opsional, pakai yang Anda punya izinnya)<input type="file" id="music" accept="audio/*" style="display:block;margin-top:4px;max-width:100%"></label>
+<div class="row"><button id="play">Putar pratinjau</button><button class="go" id="rec">Buat video</button></div>
+<div class="msg" id="msg3" role="status"></div>
+</div>
+</div>
+<div class="grid" style="margin-top:14px"><label>Gaya caption<select id="capStyle"><option value="vote">Voting: pilih A atau B</option><option value="rate">Nilai 1-10</option><option value="pov">POV / relate</option><option value="guess">Tebak harga</option><option value="chill">Santai banget</option><option value="jowo">Jawa Timuran</option><option value="curhat">Curhat receh</option><option value="bestie">Gaul / bestie</option><option value="short">Super singkat</option></select></label>
+<label>Detail part<select id="capDetail"><option value="all">Semua part, per kategori</option><option value="brief">Ringkas (4 part)</option><option value="none">Tanpa daftar part</option></select></label>
+<label>Kalimat pembuka<select id="capOpen"></select></label>
+<label>Kalimat penutup<select id="capClose"></select></label></div>
+<label style="margin-top:10px">Caption untuk media sosial<textarea id="caption" style="min-height:220px"></textarea></label>
+<p id="capLen"></p>
+<div class="row"><button class="go" id="copyCap">Salin caption</button><button id="hook">Ganti pembuka</button><button id="closer">Ganti penutup</button><button id="shuffle">🎲 Acak keduanya</button><button id="recap">Buat ulang caption</button></div>
+<p id="capNote" hidden>Caption sudah Anda edit, jadi tidak diubah otomatis.</p>
+<h3>Rekomendasi sound</h3>
+<p id="sound"></p>
+<label>Cari tema atau suasana (opsional)<input type="text" id="sq" placeholder="mis. drift malam, santai, lucu, mewah"></label>
+<div class="row"><button class="go" id="gen">Rekomendasikan sound</button><a class="btn" id="tt" target="_blank" rel="noopener">Cari tema ini di TikTok</a></div>
+<div id="songs"></div>
+<p>Daftar lagu dicatat pertengahan sampai akhir Desember 2026 dan tidak diperbarui otomatis. Dengarkan dan cek jumlah pemakaiannya di TikTok sebelum dipakai. <a href="https://ads.tiktok.com/business/creativecenter/inspiration/popular/music/pc/en" target="_blank" rel="noopener" style="color:var(--acc)">Buka TikTok Creative Center</a></p>
+<p>Tanpa musik sendiri, video tidak bersuara. Tambahkan sound dari pustaka musik TikTok atau Instagram saat mengunggah, pilih yang sedang naik, lalu pasangkan ketukan drop dengan pergantian foto. Akun bisnis sebaiknya memakai musik komersial yang disediakan aplikasi.</p>
+<p>Jam unggah awal yang bisa dicoba: 11.00-13.00 atau 19.00-21.00 WIB. Balas komentar pertama secepatnya, lalu bandingkan hasilnya di insight akunmu.</p>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+// [label, teks prompt]
+const CARS=["BMW E36","BMW E46","BYD Atto 1","BYD Atto 3","BYD Dolphin","BYD M6","BYD Seal","Chery Omoda 5","Chery Tiggo 8","Daihatsu Ayla","Daihatsu Charade","Daihatsu Gran Max Pick Up","Daihatsu Rocky","Daihatsu Sigra","Daihatsu Taruna","Daihatsu Terios","Daihatsu Xenia","Honda Accord","Honda BR-V","Honda Brio","Honda CR-V","Honda City Hatchback","Honda Civic Estilo","Honda Civic Ferio","Honda Civic Genio","Honda Civic Turbo FK7","Honda HR-V","Honda Jazz GK5","Honda Mobilio","Honda WR-V","Hyundai Accent","Hyundai Atoz","Hyundai Creta","Hyundai Elantra N","Hyundai Getz","Hyundai Grand i10","Hyundai Ioniq 5","Hyundai Ioniq 5 N","Hyundai Ioniq 6","Hyundai Kona Electric","Hyundai Palisade","Hyundai Santa Fe","Hyundai Stargazer","Hyundai Staria","Hyundai Tucson","Hyundai Venue","Hyundai i20 N","Hyundai i30 N","Isuzu Panther","Jaecoo J5","Kia Sonet","Mazda 2 Hatchback","Mazda MX-5","Mercedes-Benz W124","Mitsubishi L300","Mitsubishi Lancer Evolution X","Mitsubishi Pajero Sport","Mitsubishi Triton","Mitsubishi Xforce","Mitsubishi Xpander","Nissan GT-R R35","Nissan Livina","Nissan March","Nissan Silvia S15","Nissan Skyline GT-R R34","Porsche 911 (930)","Porsche 911 (964)","Porsche 911 (993)","Subaru WRX STI","Suzuki Baleno","Suzuki Carry Pick Up","Suzuki Ertiga","Suzuki Fronx","Suzuki Jimny","Suzuki Karimun","Suzuki Katana","Suzuki Swift","Suzuki XL7","Toyota Agya","Toyota Alphard","Toyota Avanza","Toyota Calya","Toyota Camry","Toyota Corolla DX","Toyota Fortuner","Toyota GR86","Toyota Hiace","Toyota Hilux","Toyota Innova Reborn","Toyota Kijang Innova Zenix","Toyota Kijang Kapsul","Toyota Kijang Super","Toyota Raize","Toyota Rush","Toyota Starlet","Toyota Supra MK4","Toyota Veloz","Toyota Vios","Toyota Yaris","Wuling Air EV","Wuling Almaz","Wuling BinguoEV","Wuling Cloud EV","Wuling Confero"].map(c=>[c,c]);
+const L=s=>s.split(";").map(x=>x.split("="));
+const OPT={
+car:CARS,
+color:L("Putih=white;Hitam=black;Silver=silver;Abu nardo=Nardo grey;Merah=red;Biru=deep blue;Kuning=yellow;Hijau=British racing green;Oranye=orange;Ungu midnight=midnight purple"),
+finish:L("Glossy=gloss;Metalik=metallic;Doff / matte=matte;Candy=candy;Chameleon=colour-shifting chameleon"),
+style:L("Street racing=street racing;JDM=authentic Japanese JDM;Stance=stanced, very low with flush wheel fitment;VIP=Japanese VIP luxury;Offroad / overland=offroad overland;Time attack=time attack track;Drift=drift car;Retro / restomod=retro restomod;Elegant / OEM+=subtle elegant OEM+;Kontes (show car)=extreme show car;RWB=RWB (RAUH-Welt Begriff) inspired widebody with huge exposed-rivet fender flares, extremely low stance, deep-dish wheels, front canards and a tall rear wing"),
+env:L("Kota Jepang (neon)=a Tokyo back street with neon signs;Basement parkir=an underground parking garage;Studio foto=a clean photo studio with seamless backdrop and softbox lighting;Jalan kota Jakarta=a Jakarta city boulevard with skyscrapers;Pegunungan=a winding mountain road in Indonesia;Sawah pedesaan=a village road beside green rice fields in Java;Pantai=a coastal road beside a tropical beach;Sirkuit=the pit lane of a race circuit;Bengkel modifikasi=a stylish car workshop with tools;Trek lumpur=a muddy jungle offroad trail;Gunung Bromo=the sand sea of Mount Bromo at sunrise haze;Jembatan Suramadu=the Suramadu cable-stayed bridge in Surabaya;Kota Tua=the colonial-era old town square of Jakarta;Gang kampung=a narrow colourful Indonesian kampung street;Hutan pinus=a misty pine forest road;Tepi danau=a lakeside gravel road with mountains;Jalan tol malam=an empty highway at night with light trails;Terowongan=a road tunnel with rows of orange lamps;SPBU=a petrol station forecourt with bright canopy lights and no brand signage;Rooftop parkir=a rooftop car park with a city skyline;Gudang industrial=an old industrial warehouse with brick walls and light shafts;Showroom mewah=a luxury showroom with polished marble floor;Parkiran car meet=a car meet parking lot with other parked cars blurred in the background and nobody around;Jalan bersalju Jepang=a snowy road in rural Japan;Gurun pasir=desert sand dunes"),
+light:L("Malam=night with dramatic coloured lights;Golden hour=warm golden hour sunlight;Siang cerah=bright clear daylight;Setelah hujan=after rain with wet reflective ground;Mendung dramatis=moody overcast sky"),
+grade:L("Teal & orange=teal and orange Hollywood color grade;Sinematik gelap=dark low-key color grade with crushed shadows and desaturated midtones;Film hangat=warm analog film color grade with soft highlights;Neon cyberpunk=magenta and cyan cyberpunk neon color grade;Moody hijau=moody desaturated green color grade;Bleach bypass=high-contrast bleach bypass color grade;Hitam putih=high-contrast black and white grade;Natural=natural true-to-life color grade"),
+ratio:L("Potret 4:5 (feed)=4:5;Persegi 1:1=1:1;Story / Reels 9:16=9:16;Lanskap 16:9=16:9")};
+// nama, label, frasa prompt, pilihan
+const PARTS=[
+["velg","Velg","wheels","Rays Volk TE37;Rays Volk CE28;Rays Volk ZE40;BBS RS;BBS LM;BBS Super RS;Enkei RPF1;Enkei NT03+M;Enkei GTC01;Work Meister S1;Work Meister M1;Work Emotion CR;Advan GT;Advan RG-D2;Advan Racing RS;OZ Ultraleggera;OZ Superturismo;SSR Professor SP1;SSR GTX01;Spoon SW388;Spoon CR93;Nismo LM GT4;Nismo LM GT2;Method MR701;Method MR305"],
+["ring","Ukuran ring","wheel diameter","15 inch;16 inch;17 inch;18 inch;19 inch;20 inch"],
+["ban","Ban","tyres","Bridgestone Potenza RE-71RS;Bridgestone Potenza RE004;Yokohama Advan Neova AD09;Yokohama Advan A052;Toyo Proxes R888R;Toyo Proxes TR1;Accelera 651 Sport;Accelera Phi;GT Radial Champiro SX2;GT Radial Champiro GTX Pro;BFGoodrich All-Terrain KO2;BFGoodrich Mud-Terrain KM3;Maxxis Bighorn MT764;Maxxis Bravo AT771"],
+["kaki","Suspensi","suspension","TEIN Flex Z coilover, lowered;TEIN Street Basis coilover, lowered;BC Racing BR coilover, lowered;BC Racing DS coilover, lowered;HKS Hipermax S, lowered;HKS Hipermax R, lowered;Air Lift Performance 3P air suspension, slammed;Air Lift Performance 3H air suspension, slammed;Old Man Emu lift kit;Old Man Emu BP-51 lift kit;Ironman 4x4 Nitro Gas lift kit;Ironman 4x4 Foam Cell Pro lift kit"],
+["kit","Body kit","body kit","Mugen aero kit;Mugen front under spoiler;Modulo aero kit;Modulo front lip;TRD Sportivo aero kit;TRD front spoiler;Nismo aero kit;Nismo S-tune body kit;Ralliart aero kit;Ralliart front lip;Pandem Rocket Bunny widebody;Pandem front lip;Liberty Walk LB-Works widebody;Liberty Walk LB front diffuser;RWB widebody over-fenders;RWB front splitter;custom front lip and side skirts;custom full body kit"],
+["spoiler","Rear spoiler","rear spoiler","Voltex Type 5 GT wing;Voltex Type 2 GT wing;APR GTC-300 GT wing;APR GTC-200 GT wing;Mugen rear wing;Mugen roof spoiler;TRD rear spoiler;TRD roof spoiler;RWB tall GT wing;RWB ducktail;ducktail spoiler;roof spoiler"],
+["kap","Kap mesin","hood","Seibon TS carbon hood;Seibon OEM-style carbon hood;VIS Racing carbon hood;VIS Racing vented carbon hood;carbon fibre hood with vents;matte black hood"],
+["lampu","Lampu","lighting","Hella round driving lamps;Hella yellow fog lamps;Morimoto LED projector headlights;Morimoto LED fog lamps;demon eye headlights;smoked tail lights;roof LED light bar"],
+["rem","Kaliper rem","brakes","Brembo red calipers;Brembo gold calipers;Brembo GT big brake kit;AP Racing big brake kit;AP Racing Radi-CAL calipers;Endless big brake kit;Endless MONO6 calipers;Spoon monoblock calipers;Spoon twin block calipers"],
+["knalpot","Knalpot","exhaust","HKS Hi-Power;HKS Super Turbo muffler;Fujitsubo Authorize R;Fujitsubo RM-01A;Spoon N1 muffler;Spoon Street muffler;Mugen sports exhaust;Mugen twin loop muffler;TRD Sportivo muffler;TRD quad tip muffler;Akrapovic titanium slip-on;Akrapovic Evolution titanium;burnt titanium tip"],
+["decal","Decal / livery","decals","racing livery;side stripes;Mugen style decals;itasha style original anime-inspired livery;abstract geometric livery;carbon roof wrap"],
+["aksesori","Aksesori","accessories","roof rack with spare tyre;snorkel and steel bumper;tinted windows;carbon mirror caps;canards and front splitter"],
+["bumper","Bumper depan","front bumper","sporty aftermarket front bumper;carbon front lip;offroad steel bumper with winch;OEM facelift bumper"],
+["skirt","Side skirt","side skirts","slim carbon side skirts;extended sporty side skirts;side steps"],
+["diffuser","Diffuser belakang","rear diffuser","carbon rear diffuser;F1 style diffuser with brake light"],
+["fender","Fender","fenders","bolt-on over-fenders;smooth widened fenders;vented front fenders"],
+["grille","Grille","front grille","black mesh grille;honeycomb grille;chrome VIP grille"],
+["spion","Spion","side mirrors","carbon mirror caps;Ganador aero mirrors;Spoon style aero mirrors"],
+["wvelg","Warna velg","wheel colour","bronze;gloss black;hyper silver;gold;white;polished chrome"],
+["atap","Atap","roof","carbon fibre roof;black two-tone roof;sunroof;roof box"],
+["stoplamp","Lampu belakang","tail lights","LED sequential tail lights;smoked LED tail lights;retro round tail lights"],
+["underglow","Lampu kolong","underglow","purple underglow;blue underglow;red underglow"],
+["pintu","Pintu","doors","scissor doors;butterfly doors;shaved door handles"],
+["jok","Jok","seats","Recaro SR-3 seats;Recaro RS-G seats;Bride Zeta IV seats;Bride Vios III seats;quilted VIP leather seats;roll cage and bucket seats"],
+["setir","Setir","steering wheel","Nardi Classic wood steering wheel;Nardi Deep Corn steering wheel;Momo Prototipo steering wheel;Momo Monte Carlo steering wheel;carbon steering wheel"]];
+const BRANDS={"velg":[["Rays",["Rays Volk TE37","Rays Volk CE28","Rays Volk ZE40"]],["BBS",["BBS RS","BBS LM","BBS Super RS"]],["Enkei",["Enkei RPF1","Enkei NT03+M","Enkei GTC01"]],["Work",["Work Meister S1","Work Meister M1","Work Emotion CR"]],["Advan",["Advan GT","Advan RG-D2","Advan Racing RS"]],["OZ",["OZ Ultraleggera","OZ Superturismo"]],["SSR",["SSR Professor SP1","SSR GTX01"]],["Spoon",["Spoon SW388","Spoon CR93"]],["Nismo",["Nismo LM GT4","Nismo LM GT2"]],["Method",["Method MR701","Method MR305"]]],"ban":[["Bridgestone",["Bridgestone Potenza RE-71RS","Bridgestone Potenza RE004"]],["Yokohama",["Yokohama Advan Neova AD09","Yokohama Advan A052"]],["Toyo",["Toyo Proxes R888R","Toyo Proxes TR1"]],["Accelera",["Accelera 651 Sport","Accelera Phi"]],["GT Radial",["GT Radial Champiro SX2","GT Radial Champiro GTX Pro"]],["BFGoodrich",["BFGoodrich All-Terrain KO2","BFGoodrich Mud-Terrain KM3"]],["Maxxis",["Maxxis Bighorn MT764","Maxxis Bravo AT771"]]],"kaki":[["TEIN",["TEIN Flex Z coilover, lowered","TEIN Street Basis coilover, lowered"]],["BC Racing",["BC Racing BR coilover, lowered","BC Racing DS coilover, lowered"]],["HKS",["HKS Hipermax S, lowered","HKS Hipermax R, lowered"]],["Air Lift",["Air Lift Performance 3P air suspension, slammed","Air Lift Performance 3H air suspension, slammed"]],["Old Man Emu",["Old Man Emu lift kit","Old Man Emu BP-51 lift kit"]],["Ironman 4x4",["Ironman 4x4 Nitro Gas lift kit","Ironman 4x4 Foam Cell Pro lift kit"]]],"rem":[["Brembo",["Brembo red calipers","Brembo gold calipers","Brembo GT big brake kit"]],["AP Racing",["AP Racing big brake kit","AP Racing Radi-CAL calipers"]],["Endless",["Endless big brake kit","Endless MONO6 calipers"]],["Spoon",["Spoon monoblock calipers","Spoon twin block calipers"]]],"kit":[["Mugen",["Mugen aero kit","Mugen front under spoiler"]],["Modulo",["Modulo aero kit","Modulo front lip"]],["TRD",["TRD Sportivo aero kit","TRD front spoiler"]],["Nismo",["Nismo aero kit","Nismo S-tune body kit"]],["Ralliart",["Ralliart aero kit","Ralliart front lip"]],["Pandem",["Pandem Rocket Bunny widebody","Pandem front lip"]],["Liberty Walk",["Liberty Walk LB-Works widebody","Liberty Walk LB front diffuser"]],["RWB",["RWB widebody over-fenders","RWB front splitter"]],["Umum / custom",["custom front lip and side skirts","custom full body kit"]]],"spoiler":[["Voltex",["Voltex Type 5 GT wing","Voltex Type 2 GT wing"]],["APR",["APR GTC-300 GT wing","APR GTC-200 GT wing"]],["Mugen",["Mugen rear wing","Mugen roof spoiler"]],["TRD",["TRD rear spoiler","TRD roof spoiler"]],["RWB",["RWB tall GT wing","RWB ducktail"]],["Umum / custom",["ducktail spoiler","roof spoiler"]]],"knalpot":[["HKS",["HKS Hi-Power","HKS Super Turbo muffler"]],["Fujitsubo",["Fujitsubo Authorize R","Fujitsubo RM-01A"]],["Spoon",["Spoon N1 muffler","Spoon Street muffler"]],["Mugen",["Mugen sports exhaust","Mugen twin loop muffler"]],["TRD",["TRD Sportivo muffler","TRD quad tip muffler"]],["Akrapovic",["Akrapovic titanium slip-on","Akrapovic Evolution titanium"]],["Umum / custom",["burnt titanium tip"]]],"jok":[["Recaro",["Recaro SR-3 seats","Recaro RS-G seats"]],["Bride",["Bride Zeta IV seats","Bride Vios III seats"]],["Umum / custom",["quilted VIP leather seats","roll cage and bucket seats"]]],"setir":[["Nardi",["Nardi Classic wood steering wheel","Nardi Deep Corn steering wheel"]],["Momo",["Momo Prototipo steering wheel","Momo Monte Carlo steering wheel"]],["Umum / custom",["carbon steering wheel"]]],"kap":[["Seibon",["Seibon TS carbon hood","Seibon OEM-style carbon hood"]],["VIS Racing",["VIS Racing carbon hood","VIS Racing vented carbon hood"]],["Umum / custom",["carbon fibre hood with vents","matte black hood"]]],"lampu":[["Hella",["Hella round driving lamps","Hella yellow fog lamps"]],["Morimoto",["Morimoto LED projector headlights","Morimoto LED fog lamps"]],["Umum / custom",["demon eye headlights","smoked tail lights","roof LED light bar"]]]};
+const PRESET={"RWB":["Work Meister S1","18 inch","Yokohama Advan Neova AD09","BC Racing BR coilover, lowered","RWB widebody over-fenders","RWB tall GT wing","","","","burnt titanium tip","","canards and front splitter"],
+"Street racing":["Enkei RPF1","17 inch","Yokohama Advan Neova AD09","BC Racing BR coilover, lowered","custom front lip and side skirts","ducktail spoiler","","","Brembo red calipers","HKS Hi-Power","side stripes",""],
+"JDM":["Rays Volk TE37","17 inch","Bridgestone Potenza RE-71RS","TEIN Flex Z coilover, lowered","Mugen aero kit","Mugen rear wing","carbon fibre hood with vents","Hella yellow fog lamps","Brembo gold calipers","Fujitsubo Authorize R","",""],
+"Stance":["Work Meister S1","18 inch","","Air Lift Performance 3P air suspension, slammed","custom front lip and side skirts","ducktail spoiler","","smoked tail lights","","burnt titanium tip","",""],
+"VIP":["SSR Professor SP1","19 inch","","Air Lift Performance 3P air suspension, slammed","Modulo aero kit","","","Morimoto LED projector headlights","","","","tinted windows"],
+"Offroad / overland":["Method MR701","17 inch","BFGoodrich All-Terrain KO2","Old Man Emu lift kit","","","","roof LED light bar","","","","snorkel and steel bumper"],
+"Time attack":["Advan GT","18 inch","Toyo Proxes R888R","HKS Hipermax R, lowered","Pandem Rocket Bunny widebody","Voltex Type 5 GT wing","Seibon TS carbon hood","","AP Racing big brake kit","Akrapovic titanium slip-on","racing livery","canards and front splitter"],
+"Drift":["Work Emotion CR","17 inch","","BC Racing BR coilover, lowered","Pandem Rocket Bunny widebody","APR GTC-300 GT wing","","","","HKS Hi-Power","racing livery",""],
+"Retro / restomod":["BBS RS","16 inch","","TEIN Flex Z coilover, lowered","","","","Hella yellow fog lamps","","","side stripes",""],
+"Elegant / OEM+":["BBS LM","17 inch","","TEIN Flex Z coilover, lowered","Modulo aero kit","roof spoiler","","Morimoto LED projector headlights","","","",""],
+"Kontes (show car)":["Work Meister S1","19 inch","","Air Lift Performance 3P air suspension, slammed","Liberty Walk LB-Works widebody","APR GTC-300 GT wing","carbon fibre hood with vents","demon eye headlights","Brembo gold calipers","burnt titanium tip","itasha style original anime-inspired livery",""]};
+const ANGLES=[["Depan serong kiri","front three-quarter view showing the left side"],["Depan","straight front view"],["Depan serong kanan","front three-quarter view showing the right side"],["Samping kiri","pure left side profile view"],["Atas (drone)","high drone view looking down at the car"],["Samping kanan","pure right side profile view"],["Belakang serong kiri","rear three-quarter view showing the left side"],["Belakang","straight rear view"],["Belakang serong kanan","rear three-quarter view showing the right side"],["Low angle","dramatic low angle front three-quarter view"],["Close-up velg","close-up of the front wheel, brake and fender"],["Rolling shot","rolling shot from the side with motion blur background"],["Sejajar aspal","ground-level worm's-eye view from just above the asphalt"],["Tinggi serong","elevated three-quarter view from about three metres high"],["Fisheye","ultra-wide fisheye shot close to the front bumper, JDM magazine look"],["Tele jauh","long telephoto side-front shot with compressed background"],["Panning","panning shot with sharp car and streaked background"],["Close-up lampu","close-up of the headlight and front bumper"],["Close-up spoiler","close-up of the rear spoiler and tail lights"],["Close-up knalpot","close-up of the exhaust tips and rear diffuser"],["Interior","interior view of the empty cockpit showing steering wheel and seats"]];
+let angle=0;
+
+for(const k in OPT)OPT[k].forEach(([a])=>{
+  if(k!=="car"){$(k).add(new Option(a,a));return}
+  const brand=a.split(" ")[0];
+  let g=$(k).querySelector(`optgroup[label="${brand}"]`);
+  if(!g){g=document.createElement("optgroup");g.label=brand;$(k).append(g)}
+  g.append(new Option(a,a));
+});
+const val=k=>OPT[k].find(o=>o[0]===$(k).value)[1];
+const GROUPS=[["Velg dan kaki-kaki",["velg","wvelg","ring","ban","kaki","rem"]],["Body dan aero",["kit","bumper","skirt","fender","diffuser","spoiler","kap","grille","atap","spion","pintu"]],["Lampu",["lampu","stoplamp","underglow"]],["Knalpot, livery dan interior",["knalpot","decal","jok","setir","aksesori"]]];
+GROUPS.forEach(([name,ids],g)=>{
+  const box=document.createElement("details");box.open=g===0;
+  box.innerHTML=`<summary>${name} <span id="n${g}"></span></summary><div class="grid"></div>`;
+  $("parts").append(box);
+  ids.forEach(id=>{
+    const [,label,,list]=PARTS.find(p=>p[0]===id);
+    const d=document.createElement("div");
+    d.innerHTML=`<label>${label}<select id="p_${id}"><option value="">Standar</option></select></label><input type="text" id="c_${id}" aria-label="${label} lainnya" placeholder="Ketik brand / tipe" hidden>`;
+    box.lastChild.append(d);
+    (BRANDS[id]||[["",list.split(";")]]).forEach(([brand,items])=>{
+      let to=$("p_"+id);
+      if(brand){const og=document.createElement("optgroup");og.label=brand;to.append(og);to=og}
+      items.forEach(x=>to.append(new Option(x,x)));
+    });
+    $("p_"+id).add(new Option("Ketik sendiri…","*"));
+  });
+});
+ANGLES.forEach(([a],i)=>{
+  const b=document.createElement("button");b.textContent=a;b.id="a"+i;b.onclick=()=>{angle=i;update()};
+  $("angles").append(b);
+  if(i===4)b.style.borderStyle="dashed";
+});
+const part=id=>{const v=$("p_"+id).value;return v==="*"?$("c_"+id).value.trim():v};
+const chosen=()=>PARTS.map(([id,label,en])=>({id,label,en,v:part(id)})).filter(p=>p.v);
+
+function prompt(){
+  const ps=chosen();
+  return `Photorealistic automotive photograph of a modified ${val("car")} in ${val("finish")} ${val("color")} paint, ${val("style")} build.
+Modifications: ${ps.length?ps.map(p=>`${p.en}: ${p.v}`).join("; "):"mild tasteful upgrades"}.${$("extra").value.trim()?`
+Extra details (may be written in Indonesian): ${$("extra").value.trim()}.`:""}
+Camera: ${ANGLES[angle][1]}.
+Location: ${val("env")}. Lighting: ${val("light")}.
+Background as seen from this camera position: ${BACKDROP[angle]}.
+${FIT(ps)}
+${ANGLES[angle][0]==="Interior"?`Show a cabin that matches the ${val("car")}.`:`Keep the factory body shape and proportions of the ${val("car")} recognisable. One car only.`} ${RULES()} No text overlay, no watermark. ${LOOK()} Aspect ratio ${val("ratio")}.`;
+}
+const anglePrompt=()=>`Generate a new photograph of exactly the same car as in the previous image: identical paint, wheels, body kit and all modifications, at the same location and time of day.
+The photographer has physically walked to a new position. New camera: ${ANGLES[angle][1]}.
+Re-render the whole scene from this new viewpoint. Background now: ${BACKDROP[angle]}. Perspective, horizon height, vanishing point, ground reflections, shadows and the direction of light on the car must all match the new camera position. Do not reuse the previous backdrop and do not just rotate or mirror the car.
+${RULES()} No text overlay, no watermark. ${LOOK()} Aspect ratio ${val("ratio")}.`;
+// cara tiap part harus terpasang
+const PLACE={velg:"four identical wheels of this design, centred in the arches, matching perspective on every wheel",wvelg:"same wheel colour on all four wheels",ring:"wheel size proportional to the car",ban:"tyres seated on the rims and touching the ground with contact shadows",kaki:"ride height even on all four corners, wheels not clipping the fenders",rem:"calipers visible behind the spokes",kit:"body kit moulded flush to the body with consistent panel gaps and body-matched paint",fender:"fenders follow the wheel arches",bumper:"bumper fits the original mounting line",skirt:"side skirts run between the front and rear wheels",diffuser:"diffuser integrated under the rear bumper",spoiler:"rear spoiler bolted to the tailgate or boot lid, never floating",kap:"hood sits flush between the fenders",decal:"decals wrap along the body panels, following curves and reflections",knalpot:"exhaust tips exit from the rear",pintu:"door hinges physically plausible"};
+const FIT=ps=>{const l=ps.filter(p=>PLACE[p.id]).map(p=>PLACE[p.id]);return `Fitment: ${l.length?l.join("; ")+". ":""}Every modification must look physically installed and share the same lighting, reflections and shadows as the car. Show each part only where it is visible from this camera angle; do not move hidden parts into view and do not add modifications that were not listed.`};
+const LOOK=()=>`Dramatic cinematic look: strong directional key light, rim light outlining the body, deep contrast, atmospheric haze, anamorphic lens character, shallow depth of field, subtle film grain, vignette. Apply a ${val("grade")}. Photorealistic, sharp on the car, realistic reflections.`;
+// latar yang terlihat dari tiap angle (urutan sama dengan ANGLES)
+const BACKDROP=[
+"the scene recedes diagonally behind the car toward the right, with depth along the road",
+"the location recedes straight behind the car toward a central vanishing point",
+"the scene recedes diagonally behind the car toward the left, showing the opposite side of the location",
+"the flat side backdrop of the location runs parallel to the car, horizontal layered composition",
+"only the ground surface and its markings, surrounding objects seen from above, no horizon",
+"the backdrop on the opposite side of the location runs parallel to the car",
+"looking forward past the car into the location ahead of it, diagonal depth toward the right",
+"looking straight down the road or space ahead of the car, centred vanishing point",
+"looking forward past the car into the location ahead of it, diagonal depth toward the left",
+"low horizon, tall structures, trees or sky towering behind the car",
+"a tightly cropped soft bokeh of the ground and lower surroundings",
+"the side scenery streaked by horizontal motion blur",
+"very low horizon, foreground asphalt texture large and close, sky filling the upper frame",
+"the ground and surroundings seen from above with a high horizon",
+"the surroundings curved and stretched by the ultra-wide lens around the car",
+"a compressed, enlarged, soft background that feels close to the car",
+"the background streaked in the direction of travel while the car stays sharp",
+"creamy bokeh of the location lights ahead and beside the car",
+"creamy bokeh of the location behind the rear of the car",
+"dark soft-focus ground and lower surroundings behind the rear bumper",
+"the location visible only through the windows, from inside the cabin"];
+const plate=()=>($("plate").value.trim()||$("car").value).toUpperCase().replace(/"/g,"");
+const RULES=()=>`Any visible license plate (front and rear) shows only the text "${plate()}" instead of a registration number. The car is completely empty: no driver, no passengers. No people or mascots in the scene. Illustrated characters are allowed only as artwork printed on the car decals or livery.`;
+const title=()=>$("title").value.trim()||`${$("style").value.replace(/ \(.*/,"")} build`;
+const HOOKS={"vote":["{car} mending gaya {style} atau tetap standar? 👀","Kalau ini {car} kamu, dipertahankan atau dirombak lagi? 🤔","Tim {style} atau tim standar? Pilih satu! 🔥","Sebelum gas modif, voting dulu dong buat {car} ini 🗳️","{style} di {car}: cocok atau kebablasan? 😆","Satu garasi cuma muat satu: {car} ini atau yang standar? 🚗","Jujur aja, {car} versi begini kamu mau bawa pulang nggak? 🏠","Debat santai: {car} paling pas digaya {style}, setuju? 💬"],"rate":["Jujur, {car} ini nilainya berapa dari 10? 👇","Satu angka buat {car} {style} ini. Berapa? 🔥","Ada yang berani kasih 10/10? 👀","Juri dadakan, silakan nilai {car} ini 🧑‍⚖️","Dari skala gas sampai skip, {car} ini di mana? 📊","Rate build {style} ini, tapi jangan pelit ya 😄","Part mana yang bikin nilai {car} ini naik? ⭐","Nilai dulu {car} ini sebelum lanjut scroll ✋"],"pov":["POV: tabungan cair, {car} langsung jadi begini 😮‍💨","Niatnya cuma ganti velg, pulangnya {style} 😅","Ketika {car} harian diam-diam punya mimpi {style} 🔥","POV: kamu parkir {car} ini dan semua nengok 👀","POV: bengkel bilang 'sudah jadi, Bos' 🔧","Waktu {car} kamu akhirnya sesuai wallpaper HP 📱","POV: berangkat kerja pakai {car} gaya {style} 😎","Yang tadinya biasa aja, sekarang {car}-nya susah dicuekin ✨"],"guess":["Tebak, budget bikin {car} begini habis berapa? 💸","Menurutmu {car} {style} ini tembus berapa juta? 👇","Yang paling dekat tebak budgetnya siapa nih? 💰","Hitung bareng yuk, {car} ini modalnya berapa? 🧮","Kira-kira lebih mahal mobilnya atau modifnya? 🤯","Kalau budgetmu 50 juta, part mana yang dibeli duluan? 🛒","Anak {style} pasti bisa tebak harga build ini 😏","Satu part paling mahal di {car} ini apa hayo? 🔍"],"chill":["Iseng ngubah {car} jadi {style}, eh kok cakep 😆","Gabut dikit, {car} aku dandanin gaya {style} ✨","Coba-coba {car} versi {style}. Gimana, masuk nggak? 👀","Sore santai sambil ngayal {car} begini ☕","Nggak muluk-muluk, cuma pengen {car} kelihatan beda 🙂","Ini dia {car} hasil utak-atik iseng hari ini 🛠️","Kalem aja, tapi {car}-nya tetap nyuri perhatian 😌","Versi {style} dari {car}, buat cuci mata 👀"],"jowo":["Rek, {car} digawe {style} ngene iki piye? 😎","Iki {car}-ne sopo kok dadi ganteng ngene 🤣","Sek sek, {car} lek digawe {style} kok apik men 🔥","Cak, delok'en {car} iki, gak kaleng-kaleng 👀","Wis talah, {car} model ngene iki marai kepingin 🤤","Lek duwe {car} koyok ngene, tak elus saben isuk 😆","Ojok ngiler disik, iki sek konsep {car} {style} 🤭","Arek {style} endi suarane? {car} iki piye jal 📣"],"curhat":["Dompet: jangan. Hati: tapi {car}-nya cakep kalau {style} 🥲","Niat nabung, malah ngayal {car} gaya {style} 😭","Belum punya budgetnya, halu dulu aja sama {car} ini 🤲","Semalam nggak bisa tidur gara-gara mikirin velg {car} 🫠","Gajian masih lama, keinginan modif {car} sudah datang 🥹","Cicilan belum lunas, sudah mikir {style} aja 😮‍💨","Katanya cuma lihat-lihat, tahu-tahu sudah nyusun build {car} 🙃","Kalau mimpi boleh gratis, ini {car} versiku 💭"],"bestie":["Bestie, {car} {style} ini vibes-nya dapet banget ga sih? 💅","No debat, {car} versi {style} ini kece parah 🔥","Spill dong, kalian team {car} standar atau {style}? 👀","Guys, {car} ini glow up-nya nggak ngotak ✨","Fix sih, {car} ini main character 😎","Ga expect {car} bisa se-slay ini 🤩","Red flag: ngeliat {car} ini tapi nggak nengok 🚩","Auto naksir, mana {car}-nya bestie 😍"],"short":["{car} x {style} 🔥","{style}. Cukup. 😮‍💨","Gas atau skip? 👀","{car}, naik level ⬆️","Ganteng maksimal 😎","Build of the day 🛠️","{car} mode {style} ON ⚡","Cakep, kan? ✨"]};
+const CTA={"vote":["Komen A = gas modif, B = biarin standar 👇","Ketik 1 buat {style}, ketik 2 buat standar 👇","Tulis pilihanmu plus alasannya di komentar 👇","Share ke teman, lihat dia tim yang mana 🔁","Like = gas, komen 'skip' kalau enggak 👇","Part mana yang mau kamu tukar? Tulis di bawah 👇"],"rate":["Tulis nilaimu dan part yang mau kamu ganti 👇","Kasih angka 1-10 di komentar 👇","Nilai di bawah 8? Kasih tahu kurangnya apa 👇","Tag teman yang jago nilai modifan 👇","Komen angkanya, yang paling niat alasannya aku balas 👇","Simpan dulu, nanti bandingkan sama build berikutnya 🔖"],"pov":["Tag teman yang mobilnya mau dibeginiin 👇","Lanjutin POV-nya di komentar 👇","Kalau ini kamu, tujuan pertama ke mana? 👇","Kirim ke orang yang harus bayarin 😄","Komen 'AMIN' kalau mau kejadian 🤲","Simpan sebagai target tahun depan 🔖"],"guess":["Tulis tebakanmu di komentar 👇","Sebut angka dalam juta, ayo 👇","Breakdown versimu tulis di bawah 🧾","Tag anak bengkel buat bantu hitung 👇","Part paling worth it menurutmu yang mana? 👇","Simpan dulu kalau mau nyicil dari sekarang 🔖"],"chill":["Ceritain dong, kalau punyamu mau diapain? 👇","Mau versi mobil apa lagi? Request aja 👇","Kasih saran warna buat build berikutnya 🎨","Simpan kalau suka, siapa tahu jadi referensi 🔖","Mampir komen dong, biar rame 👇","Follow buat lihat build santai lainnya ➕"],"jowo":["Menurutmu piye, rek? Tulis nang komen 👇","Tag koncomu sing seneng modif 👇","Request mobil liyane? Tulis ae 👇","Lek seneng, simpen disik rek 🔖","Sopo sing wani nggarap koyok ngene? 🔧","Ojok lali follow, sesuk ono maneh ➕"],"curhat":["Yang senasib absen dulu 🙋","Ceritain modifan impianmu di komentar 👇","Kuatkan aku, atau racuni sekalian? 👇","Kirim ke teman yang juga hobi halu modif 🔁","Doakan lancar rezekinya, komen 'aamiin' 🤲","Simpan dulu, wujudkan pelan-pelan 🔖"],"bestie":["Drop emoji 🔥 kalau setuju, 🙅 kalau enggak 👇","Spill mobil impianmu di komen bestie 👇","Tag bestie yang wajib lihat ini 👯","Save dulu biar ga ilang 🔖","Rate outfit mobilnya dong 1-10 💅","Follow ya, besok ada glow up lagi ➕"],"short":["Komen GAS atau SKIP 👇","1-10? 👇","Save 🔖","Tag temanmu 👇","Request next? 👇","Setuju? 🔥"]};
+const SOUND={"Street racing":["phonk drift","tempo cepat, bass tebal"],"JDM":["eurobeat atau city pop Jepang","nuansa jalanan Jepang"],"Stance":["slowed hip hop","santai, cocok untuk zoom pelan"],"VIP":["lo-fi jazz hip hop","kalem dan berkelas"],"Offroad / overland":["epic cinematic drums","kesan petualangan"],"Time attack":["drum and bass","energi balap"],"Drift":["drift phonk","hentakan keras untuk mode Speed"],"Retro / restomod":["city pop 80s","nostalgia"],"Elegant / OEM+":["deep house chill","bersih dan tidak ramai"],"Kontes (show car)":["DJ jedag jedug","ketukan jelas untuk ganti foto"],"RWB":["phonk atau Japanese hip hop","agresif, khas car meet Jepang"]};
+function fillCaptionChoices(){
+  const k=$("capStyle").value,st=$("style").value.replace(/ \(.*/,""),car=$("car").value;
+  for(const [id,bank] of [["capOpen",HOOKS],["capClose",CTA]]){
+    const e=$(id),old=Math.max(0,e.selectedIndex);e.textContent="";
+    bank[k].forEach((t,i)=>e.add(new Option(t.replaceAll("{car}",car).replaceAll("{style}",st),i)));
+    e.selectedIndex=old;
+  }
+}
+function partLines(mode){
+  if(mode==="none")return "";
+  const c=chosen(),ring=c.find(p=>p.id==="ring"),velg=c.some(p=>p.id==="velg");
+  const list=c.filter(p=>!(p.id==="ring"&&velg)).map(p=>({id:p.id,label:p.label,v:p.id==="velg"&&ring?`${p.v} (${ring.v})`:p.v}));
+  if(mode==="brief")return list.slice(0,4).map(p=>`✅ ${p.label}: ${p.v}`).join("\n");
+  const icons=["🛞","🏎️","💡","🔧"];
+  const blocks=GROUPS.map(([name,ids],g)=>{
+    const rows=ids.map(id=>list.find(p=>p.id===id)).filter(Boolean);
+    return rows.length?`${icons[g]} ${name}\n${rows.map(p=>`• ${p.label}: ${p.v}`).join("\n")}`:"";
+  }).filter(Boolean);
+  const extra=$("extra").value.trim();
+  return [`🎨 Cat: ${$("color").value} ${$("finish").value}`,...blocks,extra?`➕ ${extra}`:""].filter(Boolean).join("\n\n");
+}
+function caption(){
+  const tag=x=>"#"+x.replace(/[^a-zA-Z0-9]/g,"").toLowerCase();
+  const st=$("style").value.replace(/ \(.*/,""),text=id=>$(id).selectedOptions[0].text;
+  return [text("capOpen"),partLines($("capDetail").value),text("capClose"),"(Konsep modifikasi buatan AI)",[tag($("car").value),tag(st),"#modifikasimobil","#modifindonesia","#fyp"].join(" ")].filter(Boolean).join("\n\n");
+}
+const count=()=>{const n=$("caption").value.length;$("capLen").textContent=`${n} karakter`+(n>2200?" (lewat batas 2.200 di Instagram, pilih detail ringkas)":"")};
+
+/* ---------- rekomendasi sound ---------- */
+// [judul, keterangan, kata tema]
+const SONGS=[
+["Empurra (super slowed)","phonk Brasil pelan, dipakai di edit mobil","phonk mobil malam stance drift pelan slowed zoom street"],
+["Baixo Cristal Teclas (sped up)","phonk cepat untuk edit supercar","phonk cepat drift balap street time attack rwb speed agresif"],
+["ME QUEDO (super slowed)","bass pelan, nuansa mobil mewah","mewah luxury vip elegant malam kalem slowed kontes"],
+["Tangkis Dang, Rahmat Tahalu & Adam Chandra","energik","energik cepat speed street balap kontes joget"],
+["Cinta Si Sokolil (Wetan Style), Henrique Raul","ceria","ceria santai jawa lucu pantai desa sawah"],
+["SENAYAN, Warren Hue & NIKI","modern dan segar","modern kota jakarta jdm elegant sinematik showroom"],
+["Tabola Bale, Silet Open Up dkk","enerjik, enak buat joget","joget seru kontes meet ceria energik pantai"],
+["Kicau Mania, Ndarboy Genk x Banditoz Yaow 86","koplo jenaka","lucu koplo jawa komedi curhat desa gang"],
+["Teh Hijau, Tulus","tenang dan hangat","santai tenang pagi retro pegunungan danau pinus elegant"],
+["Kok Masih Rindu?, Mingse & Akbar Chalay","melankolis","galau curhat hujan mendung melankolis retro"],
+["Bilang I Love You, Souljah","reggae santai","santai reggae pantai retro offroad sore"]];
+const tiktok=q=>"https://www.tiktok.com/search?q="+encodeURIComponent(q);
+const themeQuery=()=>$("sq").value.trim()||`${SOUND[$("style").value][0].split(" atau ")[0]} car edit`;
+let genN=0;
+function songs(){
+  const words=t=>t.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2);
+  const typed=words($("sq").value);
+  const auto=words([$("style").value,$("env").value,$("light").value,$("capStyle").selectedOptions[0].text,$("anim").value==="speed"?"speed cepat":""].join(" "));
+  let list=SONGS.map((x,i)=>{
+    const tags=x[2].split(" ");
+    const hit=w=>w.filter(k=>tags.includes(k)).length;
+    return {x,t:hit(typed),score:hit(typed)*10+hit(auto),i};
+  });
+  const found=list.some(o=>o.t);
+  if(typed.length&&found)list=list.filter(o=>o.t);
+  list.sort((a,b)=>b.score-a.score||a.i-b.i);
+  const pool=list.slice(0,8),start=(genN*4)%pool.length;
+  const show=[...pool.slice(start),...pool.slice(0,start)].slice(0,4);
+  $("songs").textContent="";
+  if(typed.length&&!found)$("songs").append(Object.assign(document.createElement("p"),{textContent:"Tidak ada di daftar untuk kata itu. Ini yang paling dekat dengan build Anda, atau pakai tombol cari di TikTok."}));
+  show.forEach(({x:[name,desc]})=>{
+    const d=document.createElement("div"),t=document.createElement("span"),m=document.createElement("small"),a=document.createElement("a"),c=document.createElement("button");
+    t.textContent=name;m.textContent=desc;t.append(m);
+    a.className="btn";a.href=tiktok(name.replace(/ \(.*?\)/,""));a.target="_blank";a.rel="noopener";a.textContent="Cari di TikTok";
+    c.textContent="Salin judul";c.onclick=async()=>{try{await navigator.clipboard.writeText(name);c.textContent="Tersalin"}catch(e){c.textContent="Salin manual"}};
+    d.append(t,a,c);$("songs").append(d);
+  });
+}
+
+/* ---------- rekomendasi grading ---------- */
+function gradePicks(){
+  const env=$("env").value,light=$("light").value,style=$("style").value,score={},why={};
+  const give=(g,n,r)=>{score[g]=(score[g]||0)+n;if(!why[g]||n>why[g][0])why[g]=[n,r]};
+  if(/Malam/.test(light)){give("Neon cyberpunk",3,"cahaya malam berwarna jadi makin menyala");give("Teal & orange",2,"lampu hangat kontras dengan bayangan biru");give("Sinematik gelap",2,"bayangan pekat menonjolkan garis bodi")}
+  if(/Golden/.test(light)){give("Film hangat",4,"memperkuat cahaya keemasan");give("Teal & orange",3,"langit dan bayangan teal, sorot oranye")}
+  if(/Siang/.test(light)){give("Natural",3,"warna cat tampil jujur di cahaya terang");give("Teal & orange",2,"memberi rasa film tanpa menggelapkan")}
+  if(/hujan/.test(light)){give("Teal & orange",3,"pantulan di jalan basah lebih hidup");give("Sinematik gelap",2,"suasana basah terasa dramatis")}
+  if(/Mendung/.test(light)){give("Bleach bypass",3,"kontras keras cocok dengan langit kelabu");give("Moody hijau",2,"nuansa sendu dan sinematik")}
+  if(/Kota Jepang|Terowongan|Jalan tol|meet/.test(env))give("Neon cyberpunk",2,"banyak sumber lampu di lokasi ini");
+  if(/pinus|Sawah|lumpur|danau|Pegunungan/.test(env))give("Moody hijau",3,"menyatu dengan hijau di sekitar lokasi");
+  if(/Bromo|pasir|Pantai/.test(env))give("Film hangat",2,"tanah dan pasir terasa hangat");
+  if(/Kota Tua|Gang/.test(env))give("Film hangat",3,"kesan klasik pada bangunan lama");
+  if(/Gudang|Basement|Bengkel/.test(env))give("Sinematik gelap",2,"ruang tertutup dengan cahaya terarah");
+  if(/Studio|Showroom/.test(env))give("Natural",3,"warna produk tetap akurat");
+  if(/salju/.test(env))give("Bleach bypass",2,"salju terlihat bersih dan tajam");
+  if(/Retro|JDM/.test(style))give("Film hangat",1,"nuansa nostalgia");
+  if(/VIP|Time attack/.test(style))give("Sinematik gelap",1,"tegas dan berkelas");
+  return Object.keys(score).sort((a,b)=>score[b]-score[a]).slice(0,3).map(g=>[g,why[g][1]]);
+}
+function showPicks(){
+  const picks=gradePicks();$("rec3").textContent="";
+  picks.forEach(([g],i)=>{
+    const b=document.createElement("button");b.textContent=(i?"":"★ ")+g;b.className=$("grade").value===g?"on":"";b.setAttribute("aria-pressed",$("grade").value===g);
+    b.onclick=()=>{$("grade").value=g;clearVideo();update()};$("rec3").append(b);
+  });
+  $("why").textContent=picks.map(([g,r])=>`${g}: ${r}.`).join(" ");
+}
+
+/* ---------- penyimpanan pilihan ---------- */
+const KEEP=["car","color","finish","style","env","light","ratio","extra","plate","capStyle","capDetail","capOpen","capClose","grade","gstr","title","handle","tpl","fit","anim","dur",...PARTS.flatMap(p=>["p_"+p[0],"c_"+p[0]])];
+for(let i=0;i<8;i++)$("capOpen").add(new Option(i,i));
+for(let i=0;i<6;i++)$("capClose").add(new Option(i,i));
+const save=()=>{try{localStorage.setItem("modif",JSON.stringify({angle,v:Object.fromEntries(KEEP.map(k=>[k,$(k).value]))}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem("modif"));if(s){angle=s.angle||0;for(const k in s.v){const e=$(k);if(!e)continue;const old=e.value;e.value=s.v[k];if(e.tagName==="SELECT"&&e.selectedIndex<0)e.value=old}}}catch(e){}
+
+let capEdited=false;
+function update(){
+  PARTS.forEach(([id])=>$("c_"+id).hidden=$("p_"+id).value!=="*");
+  ANGLES.forEach((_,i)=>{$("a"+i).classList.toggle("on",i===angle);$("a"+i).setAttribute("aria-pressed",i===angle)});
+  GROUPS.forEach(([,ids],g)=>{const n=ids.filter(part).length;$("n"+g).textContent=n?`(${n} dipilih)`:""});
+  $("prompt").value=prompt();
+  fillCaptionChoices();
+  if(!capEdited)$("caption").value=caption();
+  count();
+  $("capNote").hidden=!capEdited;
+  const sd=SOUND[$("style").value];
+  $("sound").textContent=`Untuk ${$("style").value}: ${sd[0]} (${sd[1]}).`;
+  $("tt").href=tiktok(themeQuery());
+  songs();
+  showPicks();
+  const wg=$("wrong"),old=wg.value;wg.textContent="";wg.add(new Option("Semua part (rapikan pemasangan)",""));chosen().forEach(c=>wg.add(new Option(`${c.label}: ${c.v}`,c.id)));wg.value=old;if(wg.selectedIndex<0)wg.selectedIndex=0;
+  catalog();
+  view3d&&view3d.update();
+  const [w,h]={"4:5":[1080,1350],"1:1":[1080,1080],"9:16":[1080,1920],"16:9":[1920,1080]}[val("ratio")];
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  draw();save();
+}
+
+/* ---------- gambar ---------- */
+const cv=$("cv"),ctx=cv.getContext("2d");
+let imgs=[],cur=0;
+function photo(img,z,dx,dy,alpha){
+  const W=cv.width,H=cv.height;
+  ctx.save();ctx.globalAlpha=alpha;
+  const put=(mode,zz,x,y)=>{
+    const s=(mode==="cover"?Math.max:Math.min)(W/img.width,H/img.height)*zz,w=img.width*s,h=img.height*s;
+    ctx.drawImage(img,(W-w)/2-x*Math.abs(w-W)/2,(H-h)/2-y*Math.abs(h-H)/2,w,h);
+  };
+  if($("fit").value==="contain"){ctx.filter="blur(30px) brightness(.45)";put("cover",1.15,0,0);ctx.filter="none"}
+  put($("fit").value,z,dx,dy);
+  ctx.restore();
+  grade(alpha);
+}
+// [warna atas, warna bawah, mode campur, filter pratinjau 3D]
+const GRADES={"Teal & orange":["#ff9a3c","#00727a","soft-light","contrast(1.15) saturate(1.15)"],
+"Sinematik gelap":["#1b2433","#05070a","multiply","contrast(1.3) saturate(.75)"],
+"Film hangat":["#ffc27a","#7a3b2e","soft-light","sepia(.25) contrast(1.05)"],
+"Neon cyberpunk":["#ff2bd6","#00e5ff","soft-light","saturate(1.4) contrast(1.15)"],
+"Moody hijau":["#4f7a5a","#10231c","soft-light","saturate(.7) contrast(1.2)"],
+"Bleach bypass":["#c9d2d6","#3a4246","overlay","saturate(.5) contrast(1.3)"],
+"Hitam putih":["#808080","#808080","saturation","grayscale(1) contrast(1.25)"],
+"Natural":null};
+function grade(alpha){
+  const G=GRADES[$("grade").value],k=+$("gstr").value*alpha,W=cv.width,H=cv.height;
+  if(!G||!k)return;
+  ctx.save();
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,G[0]);g.addColorStop(1,G[1]);
+  ctx.globalCompositeOperation=G[2];ctx.globalAlpha=k*(G[2]==="multiply"?.6:.85);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=k;
+  const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)*.6);
+  v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.65)");ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+  ctx.restore();
+}
+const clamp=x=>Math.max(-1,Math.min(1,x));
+const ease=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
+function fitText(t,size,max,font){do{ctx.font=font.replace("#",size);size-=2}while(ctx.measureText(t).width>max&&size>14)}
+function overlay(t){ // t = detik sejak video mulai; null = gambar diam
+  const W=cv.width,H=cv.height,u=Math.min(W,H)/1080,m=56*u,tpl=$("tpl").value;
+  const story=H/W>1.7,mr=story?150*u:m,mb=story?H*.18:m; // area tombol Story/Reels
+  const show=d=>t===null?1:ease((t-d)/.5);
+  const HEAD='"Barlow Condensed", Impact, sans-serif',BODY='Barlow, system-ui, sans-serif';
+  ctx.save();ctx.textBaseline="alphabetic";
+  if(tpl!=="clean"){
+    const ps=tpl==="poster"?chosen().slice(0,12):[];
+    const cols=W>H?3:2,rows=Math.ceil(ps.length/cols),rh=66*u,block=rows*rh;
+    const g=ctx.createLinearGradient(0,H-mb-block-440*u,0,H);
+    g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.5,"rgba(0,0,0,.65)");g.addColorStop(1,"rgba(0,0,0,.92)");
+    ctx.fillStyle=g;ctx.fillRect(0,H-mb-block-440*u,W,mb+block+440*u);
+    const bottom=H-mb-(($("handle").value.trim())?52*u:0),ty=bottom-block-(rows?22*u:0);
+    ctx.globalAlpha=1;const off=(1-show(0))*-30*u;
+    ctx.fillStyle="#ffb400";fitText($("car").value.toUpperCase(),44*u,W-m-mr,"600 #px "+HEAD);
+    ctx.fillText($("car").value.toUpperCase(),m+off,ty-112*u);
+    ctx.fillStyle="#fff";fitText(title().toUpperCase(),112*u,W-m-mr,"italic 800 #px "+HEAD);
+    ctx.fillText(title().toUpperCase(),m+off,ty-14*u);
+    ps.forEach((p,i)=>{
+      const cw=(W-m-mr)/cols,x=m+(i%cols)*cw,y=ty+22*u+Math.floor(i/cols)*rh;
+      ctx.globalAlpha=show(1+i*.25);
+      ctx.fillStyle="#ffb400";ctx.fillRect(x,y+6*u,5*u,50*u);
+      ctx.fillStyle="#c3c8d0";ctx.font=`500 ${19*u}px ${BODY}`;ctx.fillText(p.label.toUpperCase(),x+18*u,y+24*u);
+      ctx.fillStyle="#fff";fitText(p.v,28*u,cw-34*u,"600 #px "+BODY);ctx.fillText(p.v,x+18*u,y+54*u);
+    });
+  }
+  const h=$("handle").value.trim();
+  if(h){ctx.globalAlpha=show(.2);ctx.shadowColor="#000";ctx.shadowBlur=8*u;ctx.fillStyle="#fff";fitText(h,30*u,W-m-mr,"600 #px "+BODY);ctx.fillText(h,m,H-mb+8*u)}
+  ctx.restore();
+}
+function draw(){
+  const W=cv.width,H=cv.height;
+  ctx.fillStyle="#0c0d10";ctx.fillRect(0,0,W,H);
+  if(imgs[cur])photo(imgs[cur],+$("zoom").value,+$("px").value,+$("py").value,1);
+  else{ctx.fillStyle="#6b7280";ctx.textAlign="center";ctx.font=`600 ${W/28}px Barlow, sans-serif`;ctx.fillText("Unggah gambar di langkah 4",W/2,H*.3);ctx.textAlign="left"}
+  overlay(null);
+}
+function frame(t,dur){
+  const W=cv.width,H=cv.height,n=imgs.length,seg=dur/n,i=Math.min(n-1,Math.floor(t/seg)),local=(t-i*seg)/seg,a=$("anim").value;
+  const z=+$("zoom").value,x=+$("px").value,y=+$("py").value;
+  const shot=(k,p,al)=>{
+    const dir=k%2?-1:1;
+    if(a==="pan")photo(imgs[k],z*1.18,clamp(x+dir*(p*2-1)*.8),y,al);
+    else if(a==="speed")photo(imgs[k],z*(1.04+.08*p+.25*(1-ease(p*4))),x,y,al);
+    else photo(imgs[k],z*(1+.14*(dir>0?p:1-p)),x,y,al);
+  };
+  ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+  const fade=.6/seg;
+  if(i>0&&local<fade){shot(i-1,1,1);shot(i,local,local/fade)}else shot(i,local,1);
+  if(a==="speed"){
+    ctx.save();
+    // garis laju di awal tiap foto
+    const k=1-local*seg/1.2;
+    if(k>0){ctx.strokeStyle=`rgba(255,255,255,${.6*k})`;for(let j=0;j<40;j++){const yy=(j*137.5)%H,xx=((j*389+t*W*3)%(W*1.6))-W*.3;ctx.lineWidth=1+j%4;ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx+W*.25,yy);ctx.stroke()}}
+    // kilatan cahaya menyapu
+    const sx=((local*seg-1.4)/.9)*W*1.8-W*.4;
+    const g=ctx.createLinearGradient(sx,0,sx+W*.3,H*.2);
+    g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.5,"rgba(255,255,255,.28)");g.addColorStop(1,"rgba(255,255,255,0)");
+    ctx.globalCompositeOperation="lighter";ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.restore();
+  }
+  overlay(t);
+}
+
+/* ---------- animasi dan ekspor ---------- */
+let busy=false;
+function run(onEnd){
+  const dur=+$("dur").value,t0=performance.now();busy=true;buttons();
+  (function step(now){
+    const t=Math.max(0,(now-t0)/1000);
+    frame(Math.min(t,dur-.001),dur);
+    if(t<dur)requestAnimationFrame(step);else{busy=false;buttons();onEnd&&onEnd();}
+  })(t0);
+}
+function buttons(){for(const b of ["play","rec","png"])$(b).disabled=busy||!imgs.length}
+const dlP=window.claude?.use?window.claude.use("downloads"):null;
+async function offer(blob,filename,msg){
+  try{
+    if(dlP){
+      const d=await dlP;
+      if(!d){$(msg).textContent="Unduhan tidak tersedia di tampilan ini.";return}
+      await d.save({filename,data:blob});
+    }else{
+      const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    }
+    $(msg).textContent="File disimpan: "+filename;
+  }catch(e){$(msg).textContent="Belum tersimpan ("+(e.code||e.message||e)+"). Coba tekan tombolnya lagi."}
+}
+const fname=ext=>`modif-${$("car").value.toLowerCase().replace(/[^a-z0-9]+/g,"-")}.${ext}`;
+$("png").onclick=()=>{draw();cv.toBlob(b=>offer(b,fname("png"),"msg3"),"image/png")};
+$("play").onclick=()=>{$("msg3").textContent="";run(()=>setTimeout(draw,700))};
+let video=null;
+const recLabel="Buat video";
+function clearVideo(){video=null;$("rec").textContent=recLabel}
+$("rec").onclick=()=>{
+  // tekan pertama merekam, tekan kedua menyimpan (simpan harus berasal dari klik)
+  if(video){offer(video.blob,fname(video.ext),"msg3");return}
+  const type=window.MediaRecorder&&cv.captureStream&&["video/mp4;codecs=avc1.640028","video/mp4;codecs=avc1.42E01F","video/mp4","video/webm;codecs=vp9","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!type){$("msg3").textContent="Browser ini tidak bisa merekam video. Coba Chrome atau Edge terbaru.";return}
+  const chunks=[];frame(0,+$("dur").value);
+  const stream=cv.captureStream(30);
+  const file=$("music").files[0];
+  if(file){record(stream,type,chunks,file);return}
+  record(stream,type,chunks);
+};
+async function record(stream,type,chunks,file){
+  let ac,src,note="";
+  busy=true;buttons();
+  if(file){
+    try{
+      ac=new AudioContext();await ac.resume();
+      const buf=await ac.decodeAudioData(await file.arrayBuffer()),out=ac.createMediaStreamDestination(),gain=ac.createGain(),dur=+$("dur").value;
+      src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+      gain.gain.setValueAtTime(1,ac.currentTime+dur-.8);gain.gain.linearRampToValueAtTime(0,ac.currentTime+dur);
+      src.connect(gain).connect(out);stream.addTrack(out.stream.getAudioTracks()[0]);
+      const ok=t=>MediaRecorder.isTypeSupported(t);
+      const aac=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1.42E01F,mp4a.40.2"].find(ok);
+      if(aac)type=aac;
+      else{
+        type=["video/mp4;codecs=avc1.640028,opus","video/webm;codecs=vp9,opus","video/webm"].find(ok)||type;
+        note=" Browser ini tidak bisa membuat suara AAC, jadi media sosial mungkin menolaknya. Jika ditolak, buat tanpa musik lalu tambahkan sound di aplikasi.";
+      }
+    }catch(e){src=null;note=" Musik tidak bisa dibaca, video dibuat tanpa suara."}
+  }
+  let r;
+  try{r=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6});r.start();src&&src.start()}
+  catch(e){busy=false;buttons();$("msg3").textContent="Perekaman gagal dimulai: "+e.message;return}
+  r.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  r.onstop=()=>{
+    stream.getTracks().forEach(t=>t.stop());ac&&ac.close();
+    const ext=type.startsWith("video/mp4")?"mp4":"webm";
+    video={blob:new Blob(chunks,{type:type.split(";")[0]}),ext};
+    $("rec").textContent="Simpan video ("+ext.toUpperCase()+")";
+    $("msg3").textContent="Video siap."+note+(ext==="webm"?" Format WEBM tidak diterima sebagian media sosial: konversi ke MP4, atau buat ulang di Chrome/Edge terbaru.":"");
+    draw();
+  };
+  $("msg3").textContent="Merekam… biarkan tab ini tetap terbuka.";
+  run(()=>setTimeout(()=>r.stop(),200));
+}
+
+async function copy(text,field,msg){
+  try{await navigator.clipboard.writeText(text);$(msg).textContent="Tersalin. Tempel di aplikasi AI."}
+  catch(e){field.value=text;field.select();$(msg).textContent="Teks sudah diblok, tekan Ctrl+C atau salin manual."}
+}
+$("copy").onclick=()=>copy(prompt(),$("prompt"),"msg1");
+$("copyAngle").onclick=()=>copy(anglePrompt(),$("prompt"),"msg1");
+$("copyFix").onclick=()=>{
+  const p=chosen().find(c=>c.id===$("wrong").value);
+  copy(`Edit the previous image. Keep the car, camera angle, background, lighting and colour grade exactly the same. ${p?`Fix only the ${p.en}: it must be ${p.v}. ${PLACE[p.id]||"It must look physically installed and clearly visible"}.`:`Fix the fitment of all modifications: ${chosen().map(c=>`${c.en}: ${c.v}`).join("; ")}. ${FIT(chosen())}`} ${RULES()}`,$("prompt"),"msg1");
+};
+$("copyCap").onclick=()=>copy($("caption").value,$("caption"),"msg3");
+
+/* ---------- unggah ---------- */
+function thumbs(){
+  $("thumbs").textContent="";
+  imgs.forEach((im,i)=>{
+    const d=document.createElement("div");d.className=i===cur?"on":"";
+    const t=new Image();t.src=im.src;t.alt="Foto "+(i+1);t.onclick=()=>{cur=i;thumbs();draw()};
+    const x=document.createElement("button");x.textContent="×";x.setAttribute("aria-label","Hapus foto "+(i+1));
+    x.onclick=()=>{imgs.splice(i,1);cur=Math.max(0,Math.min(cur,imgs.length-1));clearVideo();thumbs();draw();buttons()};
+    d.append(t,x);
+    if(i){const l=document.createElement("button");l.textContent="◀";l.style.cssText="left:2px;right:auto";l.setAttribute("aria-label","Majukan foto "+(i+1));
+      l.onclick=()=>{[imgs[i-1],imgs[i]]=[imgs[i],imgs[i-1]];cur=i-1;clearVideo();thumbs();draw()};d.append(l)}
+    $("thumbs").append(d);
+  });
+}
+function add(files){
+  const list=[...files].filter(f=>f.type.startsWith("image/"));
+  const room=6-imgs.length;
+  $("msg2").textContent=list.length>room?"Maksimal 6 gambar, sisanya dilewati.":"";
+  list.slice(0,room).forEach(f=>{
+    const r=new FileReader();
+    r.onload=()=>{const im=new Image();
+      im.onload=()=>{
+        if(imgs.length>=6)return;
+        const k=Math.min(1,2400/Math.max(im.width,im.height));
+        let pic=im;
+        if(k<1){pic=document.createElement("canvas");pic.width=im.width*k;pic.height=im.height*k;pic.getContext("2d").drawImage(im,0,0,pic.width,pic.height);pic.src=pic.toDataURL("image/jpeg",.92)}
+        imgs.push(pic);cur=imgs.length-1;clearVideo();thumbs();draw();buttons();
+      };
+      im.onerror=()=>$("msg2").textContent="Gambar "+f.name+" tidak bisa dibaca. Pakai JPG atau PNG.";
+      im.src=r.result};
+    r.readAsDataURL(f);
+  });
+}
+$("file").onchange=e=>{add(e.target.files);e.target.value=""};
+["dragover","dragleave","drop"].forEach(n=>$("drop").addEventListener(n,e=>{e.preventDefault();$("drop").classList.toggle("over",n==="dragover");if(n==="drop")add(e.dataTransfer.files)}));
+addEventListener("paste",e=>add(e.clipboardData.files));
+
+const turn=(id,by)=>{const e=$(id);e.selectedIndex=(e.selectedIndex+by)%e.options.length;capEdited=false};
+$("hook").onclick=()=>{turn("capOpen",1);update()};
+$("closer").onclick=()=>{turn("capClose",1);update()};
+$("shuffle").onclick=()=>{for(const id of["capOpen","capClose"])turn(id,1+Math.floor(Math.random()*($(id).options.length-1)));update()};
+$("random").onclick=()=>{
+  const pick=n=>Math.floor(Math.random()*n);
+  for(const k of ["color","finish","style","env","light"])$(k).selectedIndex=pick($(k).options.length);
+  angle=[0,2,6,8,9,10][pick(6)];
+  $("preset").click();
+};
+$("gen").onclick=()=>{genN++;songs()};
+const brands={};
+Object.entries(BRANDS).forEach(([id,g])=>g.forEach(([b,items])=>{if(b!=="Umum / custom")(brands[b]=brands[b]||[]).push(...items.map(v=>[id,v]))}));
+Object.keys(brands).sort().forEach(b=>$("brand").add(new Option(`${b} (${brands[b].length} produk)`,b)));
+function catalog(){
+  $("catalog").textContent="";
+  brands[$("brand").value].forEach(([id,v])=>{
+    const on=part(id)===v,d=document.createElement("button");
+    d.textContent=`${on?"✓ ":""}${PARTS.find(p=>p[0]===id)[1]}: ${v}`;d.className=on?"on":"";d.setAttribute("aria-pressed",on);
+    d.style.cssText="margin:8px 8px 0 0;text-align:left";
+    d.onclick=()=>{$("p_"+id).value=on?"":v;clearVideo();update()};
+    $("catalog").append(d);
+  });
+}
+$("brandAll").onclick=()=>{const done={};brands[$("brand").value].forEach(([id,v])=>{if(!done[id]){$("p_"+id).value=v;done[id]=1}});clearVideo();update()};
+$("sketch").onclick=()=>view3d&&view3d.blob(b=>offer(b,fname("png").replace(".png","-sketsa.png"),"msg0"));
+$("useSketch").onclick=()=>view3d&&view3d.blob(b=>{add([new File([b],"sketsa.png",{type:"image/png"})]);$("msg0").textContent="Sketsa ditambahkan ke langkah 4."});
+$("copySketch").onclick=()=>copy(`Use the attached 3D sketch ONLY as a reference for camera angle, framing, car position and where each modification sits. Replace the blocky sketch with a real photograph; do not copy its shapes or flat rendering.\n\n${prompt()}`,$("prompt"),"msg0");
+$("recap").onclick=()=>{capEdited=false;update()};
+$("preset").onclick=()=>{PARTS.forEach(([id],i)=>{$("p_"+id).value=PRESET[$("style").value][i]||""});clearVideo();update()};
+$("reset").onclick=()=>{PARTS.forEach(([id])=>{$("p_"+id).value="";$("c_"+id).value=""});clearVideo();update()};
+addEventListener("input",e=>{
+  if(e.target.id==="caption"){capEdited=true;$("capNote").hidden=false;count();return}
+  if(/^cap(Style|Open|Close|Detail)$/.test(e.target.id)){capEdited=false;update();return}
+  if(e.target.id==="wrong")return;
+  if(e.target.id==="sq"){genN=0;$("tt").href=tiktok(themeQuery());songs();return}
+  if(e.target.id==="music")clearVideo();
+  if(e.target.type==="file")return;
+  clearVideo();update();
+});
+/* ---------- preview 3D sederhana ---------- */
+function make3d(){
+  const box=$("view");
+  if(!window.THREE){box.innerHTML='<p style="padding:16px">Preview 3D gagal dimuat. Periksa koneksi lalu muat ulang.</p>';return null}
+  const T=THREE,R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+  R.setPixelRatio(Math.min(2,devicePixelRatio||1));box.append(R.domElement);
+  R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.95;
+  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+  const pmrem=new T.PMREMGenerator(R);let envRT=null;
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1.6,.1,200);
+  let car=new T.Group(),world=new T.Group(),az=-.8,el=.22,dist=8.5,look=new T.Vector3(0,.7,0),lastAngle=-1,lastKey="";
+  scene.add(car,world);
+  const hemi=new T.HemisphereLight(0xffffff,0x222233,.8),key=new T.DirectionalLight(0xffffff,.9),rim=new T.DirectionalLight(0x66aaff,.6);
+  key.position.set(5,7,-4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0005;key.shadow.radius=4;
+  Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5});rim.position.set(-6,4,6);scene.add(hemi,key,rim);
+  const COL={Putih:0xe9eaec,Hitam:0x151619,Silver:0xaeb4bb,"Abu nardo":0x7d8286,Merah:0xc31b22,Biru:0x1747a6,Kuning:0xf2c200,Hijau:0x114a32,Oranye:0xe8660d,"Ungu midnight":0x34205c};
+  const lin=c=>new T.Color(c).convertSRGBToLinear();
+  const mat=(c,m=.3,r=.45,o={})=>new T.MeshStandardMaterial({color:lin(c),metalness:m,roughness:r,...o});
+  const glow=c=>new T.MeshBasicMaterial({color:lin(c)});
+  const add=(g,geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+  const bx=(g,w,h,d,m,x,y,z)=>add(g,new T.BoxGeometry(w,h,d),m,x,y,z);
+  const clear=g=>{g.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&(o.material.map&&o.material.map.dispose(),o.material.dispose())});g.clear()};
+  // bentuk: panjang, lebar, tinggi bahu, tinggi atap, [kabin: x belakang bawah, belakang atas, depan atas, depan bawah]
+  const BODY={hatch:[3.8,1.68,.92,1.5,[-1.85,-1.65,.2,.95]],sedan:[4.5,1.75,.9,1.42,[-1.35,-.8,.3,1.1]],coupe:[4.35,1.8,.84,1.27,[-1.6,-.65,.15,1]],suv:[4.4,1.85,1.08,1.82,[-2.15,-2,.35,1.05]],mpv:[4.45,1.75,1,1.75,[-2.18,-2.05,.55,1.45]],pickup:[5.1,1.82,1.02,1.78,[-.55,-.45,.75,1.35]]};
+  const type=n=>/Pick Up|Hilux|Triton|L300/.test(n)?"pickup":/Fortuner|Pajero|Rush|Terios|HR-V|CR-V|BR-V|WR-V|Raize|Rocky|Creta|Tucson|Santa Fe|Palisade|Venue|Jimny|Katana|Xforce|Atto 3|Jaecoo|Omoda|Tiggo|Almaz|Sonet|Fronx|Kona|Ioniq 5|Taruna/.test(n)?"suv":/Avanza|Xenia|Innova|Kijang|Xpander|Ertiga|XL7|Stargazer|Staria|Hiace|Alphard|Calya|Sigra|Mobilio|M6|Confero|Panther|Livina|Veloz|Gran Max/.test(n)?"mpv":/Supra|GR86|GT-R|Silvia|MX-5|Porsche|E36|E46/.test(n)?"coupe":/Civic Turbo|Civic Ferio|Accord|Camry|Vios|Lancer|WRX|W124|Accent|Elantra|Seal|Corolla|Ioniq 6/.test(n)?"sedan":"hatch";
+  // bentuk samping diekstrusi, lalu dibulatkan: ujung menyempit, atap miring ke dalam
+  function solid(pts,width,m,bev,warp){
+    const sh=new T.Shape();pts(sh);
+    const raw=sh.getPoints(20),dense=[];
+    raw.forEach((p,i)=>{const q=raw[(i+1)%raw.length],n=Math.max(1,Math.ceil(p.distanceTo(q)/.12));for(let k=0;k<n;k++)dense.push(p.clone().lerp(q,k/n))});
+    const clean=dense.filter((p,i)=>p.distanceTo(dense[(i+1)%dense.length])>.001);
+    const d=width-bev*2,g=new T.ExtrudeGeometry(new T.Shape(clean),{depth:d,bevelThickness:bev,bevelSize:bev*.25,bevelSegments:6});
+    g.translate(0,0,-d/2);
+    subdivide(g,.16);
+    const v=g.attributes.position;
+    for(let i=0;i<v.count;i++)v.setZ(i,v.getZ(i)*warp(v.getX(i),v.getY(i)));
+    // haluskan normal pada sambungan yang landai
+    smooth(g);
+    const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o;
+  }
+  // pecah segitiga besar supaya lengkungan bodi mulus
+  function subdivide(g,max){
+    const p=g.attributes.position,out=[];
+    const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],long=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])>max;
+    function tri(a,b,c,depth){
+      const l=[long(a,b),long(b,c),long(c,a)],n=l.filter(Boolean).length;
+      if(!n||depth>8){out.push(...a,...b,...c);return}
+      const d=depth+1;
+      if(n===3){const x=mid(a,b),y=mid(b,c),z=mid(c,a);tri(a,x,z,d);tri(x,b,y,d);tri(z,y,c,d);tri(x,y,z,d);return}
+      if(n===1){if(l[0]){const x=mid(a,b);tri(a,x,c,d);tri(x,b,c,d)}else if(l[1]){const x=mid(b,c);tri(a,b,x,d);tri(a,x,c,d)}else{const x=mid(c,a);tri(a,b,x,d);tri(x,b,c,d)}return}
+      if(!l[2]){const x=mid(a,b),y=mid(b,c);tri(x,b,y,d);tri(a,x,y,d);tri(a,y,c,d)}
+      else if(!l[0]){const y=mid(b,c),z=mid(c,a);tri(z,y,c,d);tri(a,b,y,d);tri(a,y,z,d)}
+      else{const x=mid(a,b),z=mid(c,a);tri(a,x,z,d);tri(x,b,c,d);tri(x,c,z,d)}
+    }
+    const at=i=>[p.getX(i),p.getY(i),p.getZ(i)];
+    for(let i=0;i<p.count;i+=3)tri(at(i),at(i+1),at(i+2),0);
+    g.setAttribute("position",new T.Float32BufferAttribute(out,3));g.deleteAttribute("uv");g.deleteAttribute("normal");g.clearGroups();
+  }
+  function smooth(g){
+    g.computeVertexNormals();
+    const v=g.attributes.position,n=g.attributes.normal,map={},key=i=>[v.getX(i),v.getY(i),v.getZ(i)].map(x=>x.toFixed(3)).join();
+    for(let i=0;i<v.count;i++)(map[key(i)]=map[key(i)]||[]).push(i);
+    const out=new Float32Array(v.count*3),a=new T.Vector3(),b=new T.Vector3(),sum=new T.Vector3();
+    Object.values(map).forEach(ids=>ids.forEach(i=>{
+      a.fromBufferAttribute(n,i);sum.set(0,0,0);
+      ids.forEach(j=>{b.fromBufferAttribute(n,j);if(a.dot(b)>.6)sum.add(b)});
+      sum.normalize().toArray(out,i*3);
+    }));
+    g.setAttribute("normal",new T.BufferAttribute(out,3));
+  }
+  const taper=(x,L)=>1-.16*Math.pow(Math.max(0,(Math.abs(x)/(L/2)-.5)/.5),2);
+  function buildCar(){
+    clear(car);
+    const t=type($("car").value),[L,W,belt,roof,c]=BODY[t];
+    const P=id=>part(id),has=(id,re)=>re.test(P(id));
+    const fin=$("finish").value,paint=new T.MeshPhysicalMaterial({color:lin(COL[$("color").value]),metalness:/Doff/.test(fin)?.1:/Metalik|Candy|Chameleon/.test(fin)?.7:.25,roughness:/Doff/.test(fin)?.75:.32,clearcoat:/Doff/.test(fin)?0:1,clearcoatRoughness:.06});
+    const carbon=mat(0x17181b,.6,.35),black=mat(0x0e0f11,.1,.8),glass=mat(0x1a2a38,.9,.05,{envMapIntensity:1.6}),chrome=mat(0xdfe3e8,.6,.2);
+    const size=+(P("ring").match(/\d+/)||[16])[0];
+    const off=t==="suv"||t==="pickup",wr=(off?.39:.33)+(size-16)*.008;
+    const susp=P("kaki"),drop=/slammed/.test(susp)?-.16:/lowered/.test(susp)?-.09:/lift/.test(susp)?.17:0;
+    const wide=has("kit",/widebody|over-fender/i)||has("fender",/over-fender|widened/i);
+    const fx=L/2-.78,rx=-L/2+.8,base=wr*.75+drop,arch=wr+.12;
+    const bodyG=new T.Group();car.add(bodyG);
+    const low=solid(sh=>{
+      sh.moveTo(-L/2,base+.08);
+      for(const x of[rx,fx]){const h=Math.sqrt(Math.max(0,arch*arch-Math.pow(wr-base,2)));sh.lineTo(x-h,base);const a=Math.asin((base-wr)/arch);sh.absarc(x,wr,arch,Math.PI-a,a,true)}
+      sh.lineTo(L/2-.08,base);sh.quadraticCurveTo(L/2+.04,base+.25,L/2-.04,belt+drop-.22);
+      sh.quadraticCurveTo(c[3]+.4,belt+drop+.03,c[3],belt+drop+.04);sh.lineTo(-L/2+.08,belt+drop+.04);sh.quadraticCurveTo(-L/2-.03,belt+drop-.2,-L/2,base+.08);
+    },W,paint,.2,(x,y)=>taper(x,L)*(1-.05*Math.max(0,(base+.3-y)/.3)));bodyG.add(low);
+    const y0=belt+drop,y1=roof+drop;
+    bodyG.add(solid(sh=>{sh.moveTo(c[0],y0);sh.lineTo(c[1],y1-.07);sh.lineTo(c[2],y1-.07);sh.quadraticCurveTo((c[2]+c[3])/2+.08,(y0+y1)/2+.06,c[3],y0);sh.closePath()},W-.1,glass,.13,(x,y)=>1-.2*Math.max(0,(y-y0)/(y1-y0))));
+    const roofM=has("atap",/carbon|black/)?carbon:paint,cabL=c[2]-c[1],mid=(c[1]+c[2])/2;
+    bodyG.add(solid(sh=>{sh.moveTo(c[1]-.06,y1-.1);sh.quadraticCurveTo(mid,y1+.07,c[2]+.06,y1-.1);sh.closePath()},(W-.1)*.82,roofM,.06,()=>1));
+    for(const z of[-1,1]){bx(bodyG,.08,y1-y0-.1,.03,black,mid-.1,(y0+y1)/2-.03,z*(W/2-.05)*.9).rotation.x=-z*Math.atan(.2*(W/2)/(y1-y0))}
+    if(has("atap",/sunroof/))bx(bodyG,.6,.02,W*.5,glass,mid,y1,0);
+    if(has("atap",/box/))bx(bodyG,1.1,.25,.7,carbon,mid,y1+.17,0);
+    // muka
+    const front=L/2+.06,rear=-L/2-.06,ly=belt+drop-.27;
+    const lampC=has("lampu",/yellow/)?0xfff1c0:has("lampu",/demon/)?0xff3b3b:0xf4f8ff;
+    for(const z of[-1,1]){bx(bodyG,.08,.11,.36,glow(lampC),front-.04,ly,z*(W/2-.34));
+      bx(bodyG,.07,.12,.34,glow(has("stoplamp",/smoked/)?0x5a0d0d:0xe0141c),rear+.01,ly+.04,z*(W/2-.32));
+      if(has("lampu",/fog|driving/))add(bodyG,new T.SphereGeometry(.07,14,10),glow(has("lampu",/yellow/)?0xffd23a:0xffffff),front-.03,base+.2,z*(W/2-.38))}
+    if(has("stoplamp",/sequential|LED/))bx(bodyG,.04,.04,W-.9,glow(0xc0101a),rear,ly+.04,0);
+    bx(bodyG,.05,.2,W*.42,has("grille",/chrome/)?chrome:black,front-.01,ly-.07,0);
+    for(const z of[-1,1])bx(bodyG,.03,.13,.02,black,0,0,0).position.set(front,base+.32,z*.2);
+    bx(bodyG,.03,.13,.46,mat(0xf5f5f5,0,.6),front+.02,base+.26,0);bx(bodyG,.03,.13,.46,mat(0xf5f5f5,0,.6),rear-.02,base+.34,0);
+    if(P("kap"))bodyG.add(solid(sh=>{const y=belt+drop;sh.moveTo(c[3]+.04,y+.105);sh.quadraticCurveTo(c[3]+.42,y+.095,L/2-.16,y-.08);sh.lineTo(L/2-.16,y-.11);sh.quadraticCurveTo(c[3]+.42,y+.065,c[3]+.04,y+.075);sh.closePath()},W-.55,/black|carbon/i.test(P("kap"))?carbon:paint,.012,x=>taper(x,L)));
+    if(has("kap",/vent/))for(const z of[-.28,.28])bx(bodyG,.3,.03,.14,black,c[3]+.45,y0+.085,z);
+    if(P("kit")){bx(bodyG,.35,.06,W+.02,carbon,L/2-.12,base-.02,0);for(const z of[-1,1])bx(bodyG,fx-rx-arch*2-.05,.09,.08,carbon,(fx+rx)/2,base,z*W/2)}
+    if(P("bumper"))bx(bodyG,.2,.16,W-.1,has("bumper",/steel|offroad/)?black:has("bumper",/carbon/)?carbon:paint,front-.04,base+.08,0);
+    if(P("skirt"))for(const z of[-1,1])bx(bodyG,fx-rx-arch*2,.07,has("skirt",/steps/)?.22:.1,has("skirt",/steps/)?black:carbon,(fx+rx)/2,base-.04,z*(W/2+.02));
+    if(P("diffuser")||has("kit",/diffuser/))for(let i=-2;i<=2;i++)bx(bodyG,.32,.14,.03,carbon,rear+.12,base,i*.2);
+    if(P("fender")||wide)for(const x of[rx,fx])for(const z of[-1,1]){
+      const f=add(bodyG,new T.TorusGeometry(arch+.03,wide?.085:.05,8,28,Math.PI),wide&&has("kit",/RWB|Pandem|Liberty/)?paint:carbon,x,wr,z*(W/2+(wide?.05:.01)));
+      if(has("kit",/RWB/))for(let i=1;i<8;i++){const a=i*Math.PI/8;add(f,new T.SphereGeometry(.022,8,6),chrome,Math.cos(a)*(arch+.03),Math.sin(a)*(arch+.03),z*.08)}}
+    if(has("kit",/splitter|lip|spoiler/i)||has("aksesori",/canard/))for(const z of[-1,1])bx(bodyG,.28,.025,.2,carbon,front-.2,base+.22,z*(W/2+.03)).rotation.z=.2;
+    // spoiler
+    const sp=P("spoiler"),tail=t==="sedan"||t==="coupe",sx=tail?-L/2+.22:c[1],sy=tail?y0+.04:y1;
+    if(/GT|rear wing/i.test(sp)){const h=/tall/.test(sp)?.45:.3,wx=-L/2+.2,wy=(tail?y0:y1)+h;
+      for(const z of[-.5,.5])bx(bodyG,.07,h,.04,black,wx,wy-h/2,z);
+      bx(bodyG,.34,.04,W+(/tall|Voltex/.test(sp)?.08:-.15),carbon,wx-.03,wy,0).rotation.z=-.12;
+      for(const z of[-1,1])bx(bodyG,.36,.16,.02,carbon,wx-.03,wy-.02,z*(W/2+(/tall|Voltex/.test(sp)?.04:-.075)))}
+    else if(/ducktail/i.test(sp))bx(bodyG,.28,.05,W-.3,paint,sx,sy+.08,0).rotation.z=-.45;
+    else if(sp)bx(bodyG,.3,.05,W-.35,carbon,tail?sx:sx-.1,sy+(tail?.1:-.02),0);
+    // spion, pintu
+    for(const z of[-1,1])bx(bodyG,.18,.12,.2,has("spion",/carbon|aero/i)||has("aksesori",/mirror/)?carbon:paint,c[3]-.12,y0+.1,z*(W/2+.1));
+    for(const z of[-1,1]){bx(bodyG,.012,y0-base-.12,.012,black,c[3]-.15,(y0+base)/2,z*(W/2+.005));bx(bodyG,.012,y0-base-.12,.012,black,mid-.2,(y0+base)/2,z*(W/2+.005));bx(bodyG,.16,.03,.02,chrome,mid,y0-.13,z*(W/2+.008))}
+    if(has("pintu",/scissor|butterfly/)){const d=bx(bodyG,1,.06,.5,paint,c[3]-.5,y1+.05,-W/2-.1);d.rotation.z=.7}
+    // decal
+    const dc=P("decal");
+    if(/stripes/i.test(dc))for(const z of[-1,1])bx(bodyG,L-.5,.07,.012,glow(0xffffff),0,base+.27,z*(W/2+.012));
+    else if(/roof wrap/.test(dc))bx(bodyG,cabL,.02,W-.25,carbon,mid,y1,0);
+    else if(dc)for(const z of[-1,1])[[0xff2e63,-.5],[0x08d9d6,-.1],[0xffde59,.3]].forEach(([col,x])=>bx(bodyG,.22,(y0-base)*.8,.012,glow(col),x,(y0+base)/2,z*(W/2+.012)).rotation.z=-.6);
+    // knalpot
+    if(P("knalpot"))for(const z of/quad|twin/.test(P("knalpot"))?[-.62,-.45,.45,.62]:[.45,.6]){const e=add(bodyG,new T.CylinderGeometry(.065,.065,.25,16),has("knalpot",/titanium/)?mat(0x6d7fc4,1,.2):chrome,rear,base+.07,z);e.rotation.z=Math.PI/2}
+    // atas
+    if(has("aksesori",/roof rack/)){for(const z of[-.6,.6])bx(bodyG,cabL,.05,.05,black,mid,y1+.1,z);const sp2=add(bodyG,new T.TorusGeometry(.28,.11,10,24),black,mid,y1+.22,0);sp2.rotation.x=Math.PI/2}
+    if(has("lampu",/light bar/))bx(bodyG,.1,.09,W-.5,glow(0xffffee),c[2]-.05,y1+.1,0);
+    if(has("aksesori",/snorkel/))bx(bodyG,.1,y1-y0+.2,.1,black,c[3]+.05,(y0+y1)/2,W/2);
+    if(has("jok",/Recaro|Bride|bucket/i))for(const z of[-.35,.35])bx(bodyG,.12,.4,.3,mat(0xc31b22,0,.8),mid-.2,y0+.12,z);
+    // roda
+    const wc=P("wvelg"),rimM=/bronze/.test(wc)?mat(0xb0803c,.45,.35):/black/.test(wc)?mat(0x141416,.8,.3):/gold/.test(wc)?mat(0xe0b640,.45,.3):/white/.test(wc)?mat(0xf2f2f2,.2,.4):/chrome/.test(wc)?chrome:mat(0xd5d9de,.45,.3);
+    const rr=Math.min(wr*.8,wr*(.56+(size-15)*.045)),v=P("velg");
+    const spokes=/CE28|RPF1|GT|TE37|Ultraleggera/.test(v)?6:/BBS|LM|RS/.test(v)?14:/Meister|Professor/.test(v)?5:/Method/.test(v)?8:v?10:5;
+    const cal=P("rem"),calC=/gold|AP|Endless/.test(cal)?0xd4a514:cal?0xd0161d:0x44474d;
+    const camber=/slammed/.test(susp)?.09:0;
+    for(const x of[rx,fx])for(const z of[-1,1]){
+      const w=new T.Group();w.position.set(x,wr,z*(W/2-(wide?.04:.09)));w.rotation.x=-z*camber;car.add(w);
+      const tw=off||wide?.3:.23;
+      const prof=[[rr,-tw/2],[wr-.05,-tw/2-.01],[wr-.012,-tw/2+.025],[wr,-tw/2+.06],[wr,tw/2-.06],[wr-.012,tw/2-.025],[wr-.05,tw/2+.01],[rr,tw/2]].map(q=>new T.Vector2(q[0],q[1]));
+      add(w,new T.LatheGeometry(prof,48),mat(0x141416,0,.85,{side:T.DoubleSide}),0,0,0).rotation.x=Math.PI/2;
+      for(const g of[-.05,.05])add(w,new T.TorusGeometry(wr,.006,6,48),black,0,0,g);
+      const barrel=add(w,new T.CylinderGeometry(rr,rr,tw-.02,36,1,true),mat(0x25272b,.8,.5,{side:T.DoubleSide}),0,0,0);barrel.rotation.x=Math.PI/2;
+      const disc=add(w,new T.CylinderGeometry(rr*.72,rr*.72,.02,28),mat(0x777c83,.9,.4),0,0,z*(tw/2-.09));disc.rotation.x=Math.PI/2;
+      bx(w,rr*.35,rr*.75,.05,mat(calC,.4,.4),-rr*.5,0,z*(tw/2-.06));
+      add(w,new T.TorusGeometry(rr,.022,10,40),rimM,0,0,z*(tw/2));
+      const hub=add(w,new T.CylinderGeometry(rr*.18,rr*.18,.05,20),rimM,0,0,z*(tw/2-.005));hub.rotation.x=Math.PI/2;
+      for(let i=0;i<spokes;i++){const a=i/spokes*Math.PI*2,k=bx(w,rr*.95,spokes>9?.022:.05,.025,rimM,Math.cos(a)*rr*.5,Math.sin(a)*rr*.5,z*(tw/2-.012));k.rotation.z=a}
+    }
+    const ug=(P("underglow").match(/purple|blue|red/)||[])[0];
+    if(ug){const col={purple:0xa020f0,blue:0x1e90ff,red:0xff2222}[ug];const g=add(car,new T.PlaneGeometry(L,W+.5),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.45,blending:T.AdditiveBlending,depthWrite:false}),0,.015,0);g.rotation.x=-Math.PI/2;const l=new T.PointLight(col,1.2,3.5);l.position.y=.2;car.add(l)}
+  }
+  // latar berbeda di tiap arah supaya terlihat berubah saat angle diganti
+  function buildWorld(){
+    clear(world);
+    const env=$("env").value,light=$("light").value;
+    // pantulan cat mengikuti suasana
+    const tone=/Malam/.test(light)?[0x161a30,0xd96aa6,0x6ab8d0,0xd8deee,0xe6e4f0,0x7cc4e0]:/Golden/.test(light)?[0xb5673a,0xffc27a,0xff8a3d,0xfff0d8,0xffc98a,0xff7a45]:/Siang/.test(light)?[0x8fbde8,0xffffff,0xdcecff,0xffffff,0xfff6e8,0x9fc4ff]:/hujan/.test(light)?[0x4d5c6b,0xbfd4e6,0x6f8aa0,0xe6f0f8,0xcfe0f0,0x66aaff]:[0x565c68,0xc8ccd6,0x8a909c,0xe8eaf0,0xdfe3ea,0x8899bb];
+    const es=new T.Scene();es.background=lin(tone[0]);
+    const panel=(c,w,h,x,y,z,k=2.2)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:lin(c).multiplyScalar(k),side:T.DoubleSide}));o.position.set(x,y,z);o.lookAt(0,0,0);es.add(o)};
+    panel(tone[3],8,3,0,8,0,3);panel(tone[1],2,6,-9,2,3);panel(tone[2],2,6,9,2,-3);panel(tone[3],12,.6,0,3,-9);panel(tone[3],12,.6,0,2,9,1.4);panel(0x222226,30,30,0,-4,0,1);
+    envRT&&envRT.dispose();envRT=pmrem.fromScene(es,.02);scene.environment=envRT.texture;
+    es.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});
+    key.color=lin(tone[4]);key.intensity=/Malam/.test(light)?.9:1.7;rim.color=lin(tone[5]);rim.intensity=/Malam|Golden/.test(light)?.9:.5;hemi.intensity=/Malam/.test(light)?.25:.5;
+    const sky=/Malam/.test(light)?0x0a0d1f:/Golden/.test(light)?0xd9884a:/Siang/.test(light)?0x8fbde8:/hujan/.test(light)?0x5d6b78:0x555b66;
+    scene.background=new T.Color(/Studio|Showroom/.test(env)?0x25272d:/Basement|Terowongan|Gudang|Bengkel/.test(env)?0x17181b:sky);
+    scene.fog=new T.Fog(scene.background,22,60);
+    const gc=/Sawah|pinus|Pegunungan|danau/.test(env)?0x34402b:/Pantai|Bromo|pasir/.test(env)?0x9b845c:/salju/.test(env)?0xdde3ea:/lumpur/.test(env)?0x4a3524:/Showroom|Studio/.test(env)?0x3a3c42:0x2a2c31;
+    const floor=add(world,new T.CircleGeometry(60,48),mat(gc,/hujan|Showroom/.test(light+env)?.6:.05,/hujan|Showroom/.test(light+env)?.25:.95),0,0,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
+    // bayangan kontak di bawah mobil
+    const cs=document.createElement("canvas");cs.width=cs.height=128;const cx=cs.getContext("2d"),gr=cx.createRadialGradient(64,64,10,64,64,62);
+    gr.addColorStop(0,"rgba(0,0,0,.75)");gr.addColorStop(.6,"rgba(0,0,0,.45)");gr.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gr;cx.fillRect(0,0,128,128);
+    const sh=add(world,new T.PlaneGeometry(6,3),new T.MeshBasicMaterial({map:new T.CanvasTexture(cs),transparent:true,depthWrite:false}),0,.008,0);sh.rotation.x=-Math.PI/2;sh.castShadow=sh.receiveShadow=false;
+    if(/Studio/.test(env))return;
+    let n=7;const rnd=()=>(n=(n*9301+49297)%233280)/233280;
+    const night=/Malam/.test(light);
+    for(let i=0;i<64;i++){
+      const a=i/64*Math.PI*2,r=17+rnd()*12,x=Math.cos(a)*r,z=Math.sin(a)*r,h=rnd();
+      if(/Kota|kota|Jembatan|tol|SPBU|Rooftop|meet|Basement|Terowongan|Gudang|Bengkel|Showroom|Sirkuit|Gang/.test(env)){
+        const inside=/Basement|Terowongan|Gudang|Bengkel|Showroom/.test(env),hh=inside?4:/Gang|Tua|Sirkuit/.test(env)?2+h*3:3+h*9;
+        bx(world,2,hh,2,mat(inside?0x3a3d44:a<Math.PI?0x3b3550:0x2f4150,.1,.8),x,hh/2,z);
+        if(night||inside)for(let k=0;k<3;k++)bx(world,.5,.18,.5,glow([0xff4fa3,0x35d6ff,0xffd36b][(i+k)%3]),x*.93,.8+k*hh/3.5,z*.93);
+      }else if(/pasir|Bromo|Pegunungan|danau|Pantai/.test(env)&&!(/Pantai|danau/.test(env)&&Math.sin(a)>0)){
+        add(world,new T.ConeGeometry(3+h*3,2+h*7,7),mat(/pasir|Bromo/.test(env)?0x6f604b:0x2f4a3a,0,1),x*1.5,1+h*3,z*1.5);
+      }else if(/Pantai|danau/.test(env)){
+        if(!(i%3))bx(world,1,.03,4,glow(0x2a8fb0),x,.02,z);
+      }else{
+        const th=1.5+h*3;bx(world,.2,th*.4,.2,mat(0x4a3726,0,1),x,th*.2,z);
+        add(world,new T.ConeGeometry(.7+h*.5,th,7),mat(/salju/.test(env)?0xb9cdd2:/Sawah/.test(env)&&a>2?0x6b8f2a:0x1f4a2c,0,1),x,th*.9,z);
+      }
+    }
+  }
+  // [azimut derajat, elevasi derajat, jarak, fov, titik x, titik y]  0 = dari depan, -90 = samping kiri
+  const CAMS=[[-42,11,8.5,35],[0,9,8.5,32],[42,11,8.5,35],[-90,6,9,35],[-90,88,10,35],[90,6,9,35],[-138,11,8.5,35],[180,9,8.5,32],[138,11,8.5,35],[-40,-1,7,42],[-75,8,2.6,40,1.2,.45],[-90,7,8,38],[-55,-1,5.5,55],[-45,32,9,35],[-30,6,4.2,85,.8],[-62,7,20,14],[-90,9,9.5,32],[-32,7,3.2,38,1.7,.65],[152,20,3.8,38,-1.7,.95],[158,6,3.2,38,-1.9,.4],[-90,55,3.4,45,.1,1]];
+  function render(){
+    const w=box.clientWidth||600,h=box.clientHeight||375;
+    R.setSize(w,h);cam.aspect=w/h;
+    const d=dist*Math.max(1,1.6/cam.aspect*.9);
+    cam.position.set(look.x+Math.cos(el)*Math.cos(az)*d,Math.max(.15,look.y+Math.sin(el)*d),look.z+Math.cos(el)*Math.sin(az)*d);
+    cam.lookAt(look);cam.updateProjectionMatrix();
+    R.render(scene,cam);
+  }
+  let drag=null;
+  box.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];box.setPointerCapture(e.pointerId)});
+  box.addEventListener("pointermove",e=>{if(!drag)return;az+=(e.clientX-drag[0])*.008;el=Math.max(-.05,Math.min(1.5,el+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];render()});
+  box.addEventListener("pointerup",()=>drag=null);box.addEventListener("pointercancel",()=>drag=null);
+  addEventListener("resize",render);
+  return{
+    update(){
+      // bangun ulang hanya jika pilihan yang tampak di 3D berubah
+      const key=JSON.stringify([$("car").value,$("color").value,$("finish").value,$("env").value,$("light").value,chosen().map(p=>p.id+p.v)]);
+      if(key!==lastKey){lastKey=key;buildCar();buildWorld()}
+      if(angle!==lastAngle){lastAngle=angle;const[a,e,d,f,x=0,y=.7]=CAMS[angle];az=a*Math.PI/180;el=e*Math.PI/180;dist=d;cam.fov=f;look.set(x,y,0)}
+      R.domElement.style.filter=GRADES[$("grade").value]?GRADES[$("grade").value][3]:"none";
+      render();
+    },
+    blob(cb){render();R.domElement.toBlob(cb,"image/png")}
+  };
+}
+let view3d=null;
+try{view3d=make3d()}catch(e){$("view").textContent="Preview 3D tidak didukung di browser ini."}
+buttons();update();
+document.fonts&&Promise.all(['italic 800 40px "Barlow Condensed"','600 40px "Barlow Condensed"','600 20px Barlow','500 20px Barlow'].map(f=>document.fonts.load(f))).then(()=>{if(!busy)draw()}).catch(()=>{});
+</script>
+</body>
+</html>
